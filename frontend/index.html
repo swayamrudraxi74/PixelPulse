@@ -1,0 +1,4381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Pulse — Offline PHC Screening Aid</title>
+  <meta name="description" content="Offline AI clinical screening workbench for Diabetic Retinopathy (DR) and Dermatology Skin Lesion triage in rural Primary Health Centres (PHCs) in Karnataka, India." />
+  <meta property="og:title" content="Pixel Pulse — Offline PHC Screening Aid" />
+  <meta property="og:description" content="Offline AI clinical screening workbench for Diabetic Retinopathy (DR) and Dermatology Skin Lesion triage in rural Primary Health Centres (PHCs) in Karnataka, India." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --bg-canvas: #EDE7DC;
+      --surface-card: #FAF7F2;
+      --surface-elevated: #FFFFFF;
+      --surface-subtle: #F2EDE3;
+      --surface-muted: #E5DEC9;
+      --ink-primary: #181410;
+      --ink-secondary: #574F45;
+      --ink-muted: #8C8275;
+      --obsidian: #181410;
+      --obsidian-hover: #2E2720;
+      --teal: #0F766E;
+      --teal-hover: #115E59;
+      --teal-tint: #E6F4F1;
+      --teal-border: #99E2D8;
+      --border-hairline: rgba(40, 32, 22, 0.09);
+      --border-subtle: rgba(40, 32, 22, 0.15);
+      --shadow-card: 0 1px 2px rgba(40, 32, 22, 0.04), 0 10px 26px -8px rgba(40, 32, 22, 0.06);
+      --shadow-popover: 0 4px 6px -1px rgba(40, 32, 22, 0.06), 0 20px 40px -12px rgba(40, 32, 22, 0.14);
+      --shadow-pill: 0 1px 3px rgba(40, 32, 22, 0.1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+      /* Semantic Triage Palette */
+      --triage-normal-fg: #15803D;
+      --triage-normal-bg: #EAF7EE;
+      --triage-normal-border: #A7F3D0;
+
+      --triage-monitor-fg: #B45309;
+      --triage-monitor-bg: #FDF6E2;
+      --triage-monitor-border: #FDE68A;
+
+      --triage-refer-fg: #C2410C;
+      --triage-refer-bg: #FDF0E6;
+      --triage-refer-border: #FED7AA;
+
+      --triage-urgent-fg: #BE123C;
+      --triage-urgent-bg: #FCECEE;
+      --triage-urgent-border: #FECDD3;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable", "Segoe UI", "Nirmala UI", "Noto Sans Kannada", system-ui, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      height: 100%;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(ellipse 90% 450px at 50% 0%, rgba(15, 118, 110, 0.04), transparent 75%);
+      background-repeat: no-repeat;
+      color: var(--ink-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       A. WHISPER-QUIET FROSTED TOP BAR (FULL-WIDTH EDGE-TO-EDGE)
+       ========================================================================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 58px;
+      background: rgba(237, 231, 220, 0.88);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .top-header-inner {
+      max-width: 100%;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* Brand Left */
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-squircle {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--obsidian);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(24, 20, 16, 0.16);
+    }
+
+    .brand-squircle svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .brand-wordmark {
+      font-size: 1.05rem;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .brand-pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--teal);
+      background: var(--teal-tint);
+      border: 1px solid rgba(15, 118, 110, 0.22);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Primary Workspace Switcher Center */
+    .workspace-nav {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(40, 32, 22, 0.06);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(40, 32, 22, 0.06);
+      gap: 2px;
+    }
+
+    .nav-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 550;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 220ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-tab.active {
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .nav-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(40, 32, 22, 0.08);
+      color: var(--ink-secondary);
+      transition: all 220ms var(--ease-out);
+    }
+
+    .nav-tab.active .nav-badge {
+      background: var(--teal-tint);
+      color: var(--teal);
+    }
+
+    /* Right Controls */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .health-wrapper {
+      position: relative;
+    }
+
+    .health-pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-card);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 550;
+      color: var(--ink-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 1px 2px rgba(40, 32, 22, 0.03);
+      transition: all 220ms var(--ease-out);
+    }
+
+    .health-pill-btn:hover {
+      border-color: var(--border-subtle);
+      background: #FFFFFF;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+      animation: pulseDot 2.4s infinite ease-in-out;
+    }
+
+    .status-dot.offline-err {
+      background: #F43F5E;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.16);
+      animation: none;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.12); opacity: 0.75; }
+    }
+
+    /* Health Popover */
+    .health-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 288px;
+      background: rgba(250, 247, 242, 0.98);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: var(--shadow-popover);
+      padding: 14px 16px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.98);
+      transition: all 220ms var(--ease-out);
+      z-index: 150;
+    }
+
+    .health-wrapper:hover .health-popover,
+    .health-wrapper.open .health-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .popover-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .popover-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .popover-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .popover-val {
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .popover-val.ready {
+      color: var(--teal);
+    }
+
+    .popover-divider {
+      height: 1px;
+      background: var(--border-hairline);
+      margin: 4px 0;
+    }
+
+    /* Language Toggle */
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(40, 32, 22, 0.06);
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid rgba(40, 32, 22, 0.05);
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 200ms var(--ease-out);
+    }
+
+    .lang-btn.active {
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-pill);
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & VIEWS (FULL-SCREEN EDGE-TO-EDGE)
+       ========================================================================== */
+    .workspace-shell {
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 12px 16px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-section {
+      display: none;
+      animation: viewFadeIn 260ms var(--ease-out);
+    }
+
+    .view-section.active {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Elevated Card Base */
+    .card {
+      background: var(--surface-card);
+      border-radius: 16px;
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ==========================================================================
+       B. VIEW 1 — "SCREENING" WORKBENCH (FULL-HEIGHT STRETCHED SPLIT)
+       ========================================================================== */
+    .screening-grid {
+      display: grid;
+      grid-template-columns: 410px 1fr;
+      gap: 14px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .intake-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      height: 100%;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .panel-subtitle {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 550;
+    }
+
+    /* 1. Sliding Modality Switcher */
+    .modality-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modality-card {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 220ms var(--ease-out);
+    }
+
+    .modality-card:hover {
+      background: #FFFFFF;
+      border-color: var(--border-subtle);
+    }
+
+    .modality-card.active {
+      background: #FFFFFF;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 1px var(--teal), 0 4px 12px rgba(15, 118, 110, 0.08);
+    }
+
+    .modality-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(40, 32, 22, 0.06);
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 220ms var(--ease-out);
+    }
+
+    .modality-card.active .modality-icon {
+      background: var(--teal-tint);
+      color: var(--teal);
+    }
+
+    .modality-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .modality-text {
+      min-width: 0;
+    }
+
+    .modality-name {
+      font-size: 0.84rem;
+      font-weight: 620;
+      color: var(--ink-primary);
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .modality-desc {
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .capture-tip {
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--surface-subtle);
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .capture-tip svg {
+      width: 14px;
+      height: 14px;
+      color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    /* 2. Clean Borderless-Feel Input Row */
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 104px;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.73rem;
+      font-weight: 560;
+      color: var(--ink-secondary);
+    }
+
+    .clean-input {
+      width: 100%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      color: var(--ink-primary);
+      transition: all 200ms var(--ease-out);
+      outline: none;
+    }
+
+    .clean-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .clean-input:hover {
+      background: #FFFFFF;
+    }
+
+    .clean-input:focus {
+      background: #FFFFFF;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    /* 3. Hero Upload / Camera Dropzone (Fills Remaining Vertical Space) */
+    .dropzone-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed rgba(40, 32, 22, 0.2);
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 240ms var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+      height: 100%;
+    }
+
+    .dropzone:hover,
+    .dropzone.drag-over {
+      background: var(--teal-tint);
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.06);
+    }
+
+    .dropzone-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(40, 32, 22, 0.05);
+    }
+
+    .dropzone-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .dropzone-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .dropzone-hint {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      max-width: 260px;
+    }
+
+    .dropzone-browse-pill {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      padding: 5px 13px;
+      border-radius: 999px;
+      box-shadow: 0 1px 2px rgba(40, 32, 22, 0.04);
+    }
+
+    /* Preview Stage */
+    .preview-stage {
+      display: none;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #181410;
+      border: 1px solid var(--border-hairline);
+      flex: 1;
+      min-height: 220px;
+      width: 100%;
+    }
+
+    .preview-stage.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-img {
+      width: 100%;
+      height: 100%;
+      max-height: 310px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .preview-top-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .preview-meta-pill {
+      background: rgba(24, 20, 16, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FAF7F2;
+      font-size: 0.72rem;
+      font-weight: 550;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      max-width: 72%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-replace-btn {
+      pointer-events: auto;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(24, 20, 16, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .preview-replace-btn:hover {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink-primary);
+    }
+
+    /* Scanning Beam Overlay during Inference */
+    .scan-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 20, 16, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .scan-overlay.active {
+      display: flex;
+    }
+
+    .scan-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #2DD4BF, #FFFFFF, #2DD4BF, transparent);
+      box-shadow: 0 0 18px 3px rgba(45, 212, 191, 0.65);
+      animation: scanSweep 1.6s infinite cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes scanSweep {
+      0% { top: 6%; opacity: 0.4; }
+      50% { top: 92%; opacity: 1; }
+      100% { top: 6%; opacity: 0.4; }
+    }
+
+    .scan-badge {
+      background: rgba(24, 20, 16, 0.88);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #FAF7F2;
+      font-size: 0.76rem;
+      font-weight: 560;
+      padding: 7px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .spinner-ring {
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(45, 212, 191, 0.3);
+      border-top-color: #2DD4BF;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 4. Action Footer + Bottom Telemetry Dock */
+    .action-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-obsidian {
+      appearance: none;
+      width: 100%;
+      border: none;
+      background: var(--obsidian);
+      color: #FFFFFF;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      padding: 12px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 2px 6px rgba(24, 20, 16, 0.16);
+      transition: all 200ms var(--ease-out);
+    }
+
+    .btn-obsidian:hover:not(:disabled) {
+      background: var(--obsidian-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-obsidian:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-obsidian:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-obsidian svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 200ms var(--ease-out);
+    }
+
+    .btn-obsidian:hover:not(:disabled) svg {
+      transform: translateX(2px);
+    }
+
+    /* Minimal Toggle Switch */
+    .override-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .override-label {
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .toggle-switch {
+      display: inline-block;
+      position: relative;
+      width: 36px;
+      height: 20px;
+      background: rgba(40, 32, 22, 0.16);
+      border-radius: 999px;
+      transition: background 200ms var(--ease-out);
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    .toggle-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+      transition: transform 200ms var(--ease-out);
+    }
+
+    .toggle-input:checked + .toggle-switch {
+      background: var(--teal);
+    }
+
+    .toggle-input:checked + .toggle-switch .toggle-thumb {
+      transform: translateX(16px);
+    }
+
+    /* ==========================================================================
+       RIGHT PANEL — CLINICAL RESULT, VISUAL PROOF & DOCTOR REVIEW
+       ========================================================================== */
+    .result-card {
+      padding: 18px 20px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Idle State (Full-Bleed Diagnostic Readiness Canvas — Zero Duplication) */
+    .idle-state {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .idle-hero-banner {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .idle-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .idle-graphic {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      color: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(40, 32, 22, 0.05);
+    }
+
+    .idle-graphic svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .idle-title {
+      font-size: 1.04rem;
+      font-weight: 660;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .idle-subtitle {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+    }
+
+    .idle-pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      flex: 1;
+    }
+
+    .idle-pipe-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 2px rgba(40, 32, 22, 0.03);
+    }
+
+    .idle-pipe-top {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .idle-pipe-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .idle-pipe-step {
+      font-size: 0.68rem;
+      font-weight: 660;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--teal);
+      background: var(--teal-tint);
+      border: 1px solid var(--teal-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .idle-pipe-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .idle-pipe-icon svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .idle-pipe-title {
+      font-size: 0.94rem;
+      font-weight: 650;
+      color: var(--ink-primary);
+      letter-spacing: -0.015em;
+      margin-top: 2px;
+    }
+
+    .idle-pipe-desc {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .idle-check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+    }
+
+    .idle-check-list li {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .idle-check-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .idle-triage-protocol-bar {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 15px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .idle-protocol-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+
+    .idle-protocol-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .protocol-pill-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .protocol-tier-tag {
+      font-size: 0.68rem;
+      font-weight: 680;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .protocol-tier-desc {
+      font-size: 0.73rem;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+    }
+
+    .triage-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-reset-hero {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink-primary);
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 180ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn-reset-hero:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    /* Rejected State */
+    .rejected-state {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      animation: viewFadeIn 280ms var(--ease-out);
+    }
+
+    .rejected-state.active {
+      display: flex;
+    }
+
+    .rejected-banner {
+      background: var(--triage-urgent-bg);
+      border: 1px solid var(--triage-urgent-border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rejected-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--triage-urgent-fg);
+      font-size: 0.98rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .rejected-header svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .rejected-list {
+      padding-left: 26px;
+      font-size: 0.84rem;
+      color: #881337;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .telemetry-cell {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+    .telemetry-label {
+      font-size: 0.7rem;
+      font-weight: 560;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .telemetry-val {
+      font-size: 0.88rem;
+      font-weight: 640;
+      color: var(--ink-primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rejected-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 0.82rem;
+      font-weight: 560;
+      padding: 10px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+    }
+
+    /* Success State */
+    .success-state {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      animation: viewFadeIn 320ms var(--ease-out);
+    }
+
+    .success-state.active {
+      display: flex;
+    }
+
+    /* 1. Triage Hero Header */
+    .triage-hero {
+      border-radius: 16px;
+      padding: 18px 20px;
+      border: 1px solid var(--border-hairline);
+      border-left-width: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .triage-hero.tier-NORMAL {
+      background: var(--triage-normal-bg);
+      border-color: var(--triage-normal-border);
+      border-left-color: var(--triage-normal-fg);
+    }
+
+    .triage-hero.tier-MONITOR {
+      background: var(--triage-monitor-bg);
+      border-color: var(--triage-monitor-border);
+      border-left-color: var(--triage-monitor-fg);
+    }
+
+    .triage-hero.tier-REFER {
+      background: var(--triage-refer-bg);
+      border-color: var(--triage-refer-border);
+      border-left-color: var(--triage-refer-fg);
+    }
+
+    .triage-hero.tier-REFER_URGENT {
+      background: var(--triage-urgent-bg);
+      border-color: var(--triage-urgent-border);
+      border-left-color: var(--triage-urgent-fg);
+    }
+
+    .triage-eyebrow {
+      font-size: 0.68rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.8;
+    }
+
+    .triage-headline {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .tier-NORMAL .triage-eyebrow, .tier-NORMAL .triage-headline { color: var(--triage-normal-fg); }
+    .tier-MONITOR .triage-eyebrow, .tier-MONITOR .triage-headline { color: var(--triage-monitor-fg); }
+    .tier-REFER .triage-eyebrow, .tier-REFER .triage-headline { color: var(--triage-refer-fg); }
+    .tier-REFER_URGENT .triage-eyebrow, .tier-REFER_URGENT .triage-headline { color: var(--triage-urgent-fg); }
+
+    .triage-meta {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-pdf-hero {
+      text-decoration: none;
+      background: var(--obsidian);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 10px 15px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 2px 6px rgba(11, 15, 25, 0.12);
+      transition: all 200ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn-pdf-hero:hover {
+      background: var(--obsidian-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-pdf-hero svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* 4-Segment Clinical Triage Bar */
+    .triage-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      margin-top: -10px;
+    }
+
+    .triage-seg {
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 560;
+      color: var(--ink-muted);
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: all 240ms var(--ease-out);
+    }
+
+    .triage-seg.active-NORMAL {
+      background: var(--triage-normal-fg);
+      color: #FFFFFF;
+      font-weight: 650;
+    }
+
+    .triage-seg.active-MONITOR {
+      background: var(--triage-monitor-fg);
+      color: #FFFFFF;
+      font-weight: 650;
+    }
+
+    .triage-seg.active-REFER {
+      background: var(--triage-refer-fg);
+      color: #FFFFFF;
+      font-weight: 650;
+    }
+
+    .triage-seg.active-REFER_URGENT {
+      background: var(--triage-urgent-fg);
+      color: #FFFFFF;
+      font-weight: 650;
+    }
+
+    /* 2. Rural-Friendly "What This Means" Card */
+    .meaning-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .meaning-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .meaning-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--teal);
+    }
+
+    .medical-term-pill {
+      font-size: 0.73rem;
+      font-weight: 560;
+      color: var(--ink-secondary);
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .meaning-title {
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .meaning-body {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    /* 3. Clinical Warnings / Retake Banner */
+    .warnings-card {
+      display: none;
+      background: var(--triage-monitor-bg);
+      border: 1px solid var(--triage-monitor-border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      color: var(--triage-monitor-fg);
+      font-size: 0.81rem;
+    }
+
+    .warnings-card.active {
+      display: block;
+    }
+
+    .warnings-header {
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+
+    .warnings-header svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .warnings-list {
+      padding-left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* 4 & 5. Side-by-Side Visual Proof + Precision Model Breakdown Grid */
+    .visual-breakdown-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 42%) 1fr;
+      gap: 14px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .gradcam-section {
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      height: 100%;
+    }
+
+    .gradcam-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gradcam-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .gradcam-title {
+      font-size: 0.86rem;
+      font-weight: 640;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .gradcam-subtitle {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .mode-segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .mode-btn.active {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-pill);
+    }
+
+    /* Split Compare Viewer (Edge-to-Edge Inside Column) */
+    .split-compare-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 280px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #181410;
+      border: 1px solid var(--border-hairline);
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .split-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .split-heatmap-layer {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .split-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #FFFFFF;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .split-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .split-handle svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .split-range-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 5;
+    }
+
+    .corner-tag {
+      position: absolute;
+      bottom: 10px;
+      background: rgba(24, 20, 16, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #FAF7F2;
+      font-size: 0.7rem;
+      font-weight: 560;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .corner-tag.left { left: 10px; }
+    .corner-tag.right { right: 10px; }
+
+    /* Side-by-Side Viewer */
+    .side-by-side-wrap {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 280px;
+    }
+
+    .side-by-side-wrap.active {
+      display: grid;
+    }
+
+    .split-compare-wrap.hidden {
+      display: none;
+    }
+
+    .sbs-frame {
+      position: relative;
+      height: 100%;
+      min-height: 260px;
+      background: #181410;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .sbs-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* 5. Precision Model Breakdown Column */
+    .breakdown-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .metrics-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    .metrics-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-block {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 560;
+      color: var(--ink-muted);
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 680;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 0.7rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    /* Skin 8-Class Breakdown */
+    .skin-breakdown-box {
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 13px 15px;
+      background: #FFFFFF;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .breakdown-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .breakdown-title {
+      font-size: 0.82rem;
+      font-weight: 630;
+      color: var(--ink-primary);
+    }
+
+    .breakdown-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.71rem;
+      color: var(--ink-secondary);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .prob-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prob-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .prob-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+
+    .prob-name-cluster {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .risk-badge {
+      font-size: 0.65rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .risk-badge.risky {
+      background: var(--triage-urgent-bg);
+      color: var(--triage-urgent-fg);
+      border: 1px solid var(--triage-urgent-border);
+    }
+
+    .risk-badge.benign {
+      background: var(--teal-tint);
+      color: var(--teal);
+      border: 1px solid var(--teal-border);
+    }
+
+    .prob-sci {
+      font-weight: 620;
+      color: var(--ink-primary);
+    }
+
+    .prob-plain {
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+    }
+
+    .prob-pct {
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+    }
+
+    .prob-track {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+
+    .prob-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 450ms var(--ease-out);
+    }
+
+    .prob-fill.risky {
+      background: #E11D48;
+    }
+
+    .prob-fill.benign {
+      background: var(--teal);
+    }
+
+    /* 6. Compact Doctor Verification Bar (Active Learning) */
+    .verification-bar {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 15px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .verification-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .verification-prompt {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .verification-prompt svg {
+      width: 17px;
+      height: 17px;
+      color: var(--teal);
+    }
+
+    .verification-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-verify {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .btn-verify.confirm:hover {
+      border-color: var(--triage-normal-fg);
+      background: var(--triage-normal-bg);
+      color: var(--triage-normal-fg);
+    }
+
+    .btn-verify.correct:hover {
+      border-color: var(--triage-refer-fg);
+      background: var(--triage-refer-bg);
+      color: var(--triage-refer-fg);
+    }
+
+    .correction-drawer {
+      display: none;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .correction-drawer.active {
+      display: grid;
+    }
+
+    .clean-select {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.81rem;
+      color: var(--ink-primary);
+      outline: none;
+    }
+
+    .clean-select:focus {
+      border-color: var(--teal);
+    }
+
+    .btn-submit-feedback {
+      appearance: none;
+      border: none;
+      background: var(--obsidian);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* 7. Mandatory Medical Disclaimer Footer */
+    .disclaimer-footer {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 12px;
+    }
+
+    /* ==========================================================================
+       C. VIEW 2 — "PATIENT LOG" (FULL-WIDTH CLEAN CLINICAL TABLE)
+       ========================================================================== */
+    .log-card {
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .log-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .log-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-pill {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-pill svg {
+      position: absolute;
+      left: 12px;
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 7px 14px 7px 34px;
+      font-size: 0.81rem;
+      width: 230px;
+      outline: none;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .search-input:focus {
+      background: #FFFFFF;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+    }
+
+    .filter-select {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 550;
+      color: var(--ink-secondary);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn-icon-pill {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 560;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .btn-icon-pill:hover {
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+    }
+
+    .btn-icon-pill svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .clinical-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .clinical-table th {
+      font-size: 0.7rem;
+      font-weight: 620;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    .clinical-table td {
+      height: 56px;
+      padding: 0 14px;
+      font-size: 0.84rem;
+      color: var(--ink-primary);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.04);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .clinical-table tbody tr {
+      transition: background 150ms ease;
+    }
+
+    .clinical-table tbody tr:hover {
+      background: var(--surface-subtle);
+    }
+
+    .clinical-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .id-mono {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .track-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+    }
+
+    .triage-badge {
+      font-size: 0.71rem;
+      font-weight: 650;
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .triage-badge.NORMAL {
+      background: var(--triage-normal-bg);
+      color: var(--triage-normal-fg);
+      border: 1px solid var(--triage-normal-border);
+    }
+
+    .triage-badge.MONITOR {
+      background: var(--triage-monitor-bg);
+      color: var(--triage-monitor-fg);
+      border: 1px solid var(--triage-monitor-border);
+    }
+
+    .triage-badge.REFER {
+      background: var(--triage-refer-bg);
+      color: var(--triage-refer-fg);
+      border: 1px solid var(--triage-refer-border);
+    }
+
+    .triage-badge.REFER_URGENT {
+      background: var(--triage-urgent-bg);
+      color: var(--triage-urgent-fg);
+      border: 1px solid var(--triage-urgent-border);
+    }
+
+    .open-pdf-pill {
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      padding: 4px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .open-pdf-pill:hover {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border-color: var(--obsidian);
+    }
+
+    .empty-log-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--ink-muted);
+      font-size: 0.86rem;
+    }
+
+    /* ==========================================================================
+       D. VIEW 3 — "ACTIVE LEARNING" (DEDICATED CLEAN ANALYTICS VIEW)
+       ========================================================================== */
+    .al-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .al-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .al-card {
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .al-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .al-card-title {
+      font-size: 1.02rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .al-queue-pill {
+      font-size: 0.74rem;
+      font-weight: 620;
+      font-variant-numeric: tabular-nums;
+      color: var(--teal);
+      background: var(--teal-tint);
+      border: 1px solid var(--teal-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .al-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .al-kpi-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .al-kpi-label {
+      font-size: 0.72rem;
+      font-weight: 550;
+      color: var(--ink-muted);
+    }
+
+    .al-kpi-val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .al-progress-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .al-progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+    }
+
+    .al-progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+
+    .al-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--teal);
+      transition: width 450ms var(--ease-out);
+    }
+
+    .al-note-card {
+      margin-top: 24px;
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    .al-note-card svg {
+      width: 20px;
+      height: 20px;
+      color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       FLOATING TOAST NOTIFICATION (BOTTOM-RIGHT)
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--obsidian);
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 550;
+      padding: 12px 16px;
+      border-radius: 13px;
+      box-shadow: var(--shadow-popover);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastSlideUp 260ms var(--ease-out);
+      max-width: 360px;
+    }
+
+    .toast.error {
+      background: #9F1239;
+    }
+
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .screening-grid {
+        grid-template-columns: 1fr;
+      }
+      .intake-card {
+        position: static;
+      }
+      .al-grid {
+        grid-template-columns: 1fr;
+      }
+      .metrics-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .top-header {
+        height: auto;
+        padding: 10px 0;
+      }
+      .top-header-inner {
+        flex-wrap: wrap;
+      }
+      .workspace-nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+      }
+      .telemetry-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .correction-drawer.active {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       A. WHISPER-QUIET FROSTED TOP BAR
+       ======================================================================== -->
+  <header class="top-header">
+    <div class="top-header-inner">
+      <!-- Left: Brand Mark + Wordmark + Offline PHC Pill -->
+      <div class="brand-cluster">
+        <div class="brand-squircle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+            <path d="M8.5 12h2l1.5-3 2 6 1.5-3h2" stroke="#FFFFFF" stroke-width="1.6" />
+          </svg>
+        </div>
+        <span class="brand-wordmark" data-i18n="app_title">Pixel Pulse</span>
+        <span class="brand-pill" data-i18n="offline_phc_pill">OFFLINE PHC</span>
+      </div>
+
+      <!-- Center: Primary Workspace Switcher -->
+      <nav class="workspace-nav" aria-label="Primary Workspace Switcher">
+        <button type="button" class="nav-tab active" data-view="screening" id="tab-screening">
+          <span data-i18n="nav_screening">Screening</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="log" id="tab-log">
+          <span data-i18n="nav_patient_log">Patient Log</span>
+          <span class="nav-badge tabular" id="nav-log-count">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="learning" id="tab-learning">
+          <span data-i18n="nav_active_learning">Active Learning</span>
+          <span class="nav-badge tabular" id="nav-learning-count">0</span>
+        </button>
+      </nav>
+
+      <!-- Right: System Health Pill + Language Toggle -->
+      <div class="header-actions">
+        <div class="health-wrapper" id="health-wrapper">
+          <button type="button" class="health-pill-btn" id="health-pill-btn" aria-expanded="false">
+            <span class="status-dot" id="health-dot"></span>
+            <span id="health-pill-label" data-i18n="health_ready">Offline Ready</span>
+          </button>
+          <div class="health-popover" role="region" aria-label="System Diagnostics">
+            <div class="popover-title">
+              <span data-i18n="popover_header">On-Device Diagnostics</span>
+              <span class="tabular" id="popover-status-tag">OK</span>
+            </div>
+            <div class="popover-list">
+              <div class="popover-row">
+                <span data-i18n="pop_onnx">ONNX Engine</span>
+                <span class="popover-val ready" id="pop-val-onnx">—</span>
+              </div>
+              <div class="popover-row">
+                <span data-i18n="pop_gradcam">Grad-CAM</span>
+                <span class="popover-val ready" id="pop-val-gradcam">—</span>
+              </div>
+              <div class="popover-row">
+                <span data-i18n="pop_gatekeeper">3-Class Gatekeeper</span>
+                <span class="popover-val ready" id="pop-val-gatekeeper">—</span>
+              </div>
+              <div class="popover-divider"></div>
+              <div class="popover-row">
+                <span data-i18n="pop_dr_cutoff">DR Cut-off</span>
+                <span class="popover-val tabular" id="pop-val-dr-cutoff">—</span>
+              </div>
+              <div class="popover-row">
+                <span data-i18n="pop_skin_cutoff">Skin Cut-off</span>
+                <span class="popover-val tabular" id="pop-val-skin-cutoff">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lang-switch" role="group" aria-label="Language Selector">
+          <button type="button" class="lang-btn active" data-lang="en" id="btn-lang-en">EN</button>
+          <button type="button" class="lang-btn" data-lang="kn" id="btn-lang-kn">ಕನ್ನಡ</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN WORKSPACE SHELL
+       ======================================================================== -->
+  <main class="workspace-shell">
+
+    <!-- ======================================================================
+         B. VIEW 1 — "SCREENING" WORKBENCH
+         ====================================================================== -->
+    <section class="view-section active" id="view-screening">
+      <div class="screening-grid">
+
+        <!-- LEFT PANEL — Patient Intake & Capture -->
+        <div class="card intake-card">
+          <div class="panel-header">
+            <h1 class="panel-title" data-i18n="intake_title">Patient Intake & Capture</h1>
+            <span class="panel-subtitle" data-i18n="intake_step">Step 1 of 2</span>
+          </div>
+
+          <!-- 1. Sliding Modality Switcher -->
+          <div class="modality-grid" role="radiogroup" aria-label="Screening Modality">
+            <button type="button" class="modality-card active" data-mode="dr" id="mode-btn-dr" role="radio" aria-checked="true">
+              <div class="modality-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </div>
+              <div class="modality-text">
+                <div class="modality-name" data-i18n="mode_dr_name">Retina (DR)</div>
+                <div class="modality-desc" data-i18n="mode_dr_desc">Diabetic Eye Scan</div>
+              </div>
+            </button>
+
+            <button type="button" class="modality-card" data-mode="skin" id="mode-btn-skin" role="radio" aria-checked="false">
+              <div class="modality-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m21 21-4.35-4.35" />
+                  <circle cx="11" cy="11" r="2.5" />
+                </svg>
+              </div>
+              <div class="modality-text">
+                <div class="modality-name" data-i18n="mode_skin_name">Skin Lesion</div>
+                <div class="modality-desc" data-i18n="mode_skin_desc">Dermatology Triage</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Subtle 1-Line Capture Tip -->
+          <div class="capture-tip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4" />
+              <path d="M12 8h.01" />
+            </svg>
+            <span id="capture-tip-text" data-i18n="tip_dr">Use a colour retinal fundus photo with macula and optic disc centered.</span>
+          </div>
+
+          <!-- 2. Clean Borderless-Feel Input Row -->
+          <div class="input-row">
+            <div class="field-group">
+              <label class="field-label" for="input-patient-name" data-i18n="label_patient_name">Patient Name</label>
+              <input type="text" id="input-patient-name" class="clean-input" placeholder="Optional patient name" data-i18n-placeholder="placeholder_name" autocomplete="off" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="input-patient-age" data-i18n="label_patient_age">Age (yrs)</label>
+              <input type="number" id="input-patient-age" class="clean-input tabular" placeholder="—" min="0" max="120" />
+            </div>
+          </div>
+
+          <!-- 3. Hero Upload / Camera Dropzone -->
+          <div class="dropzone-wrap">
+            <input type="file" id="file-input" accept="image/*" hidden />
+
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload clinical image">
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </div>
+              <div class="dropzone-title" data-i18n="drop_title">Drop clinical image here, or click to browse</div>
+              <div class="dropzone-hint" data-i18n="drop_hint">Supports fundus camera or macro clinical captures (JPG, PNG, BMP)</div>
+              <span class="dropzone-browse-pill" data-i18n="drop_btn">Choose Image</span>
+            </div>
+
+            <!-- Edge-to-Edge Preview Stage -->
+            <div class="preview-stage" id="preview-stage">
+              <img id="preview-img" class="preview-img" alt="Clinical capture preview" />
+              <div class="preview-top-bar">
+                <span class="preview-meta-pill tabular" id="preview-meta-pill">image.png</span>
+                <button type="button" class="preview-replace-btn" id="btn-replace-photo" data-i18n="btn_replace">Replace</button>
+              </div>
+              <!-- Translucent Scanning Beam Overlay during Inference -->
+              <div class="scan-overlay" id="scan-overlay">
+                <div class="scan-beam"></div>
+                <div class="scan-badge">
+                  <span class="spinner-ring"></span>
+                  <span data-i18n="running_onnx">Running offline ONNX & Grad-CAM...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Action Footer + Bottom Live Telemetry Dock -->
+          <div class="action-footer">
+            <button type="button" class="btn-obsidian" id="btn-run-screening">
+              <span id="btn-run-label" data-i18n="btn_run_screening">Run Offline Screening</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+
+            <label class="override-row" for="checkbox-bypass">
+              <span class="override-label" data-i18n="label_override_gate">Override Quality Gate (Testing Only)</span>
+              <span>
+                <input type="checkbox" id="checkbox-bypass" class="toggle-input" />
+                <span class="toggle-switch"><span class="toggle-thumb"></span></span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL — Clinical Result, Visual Proof & Doctor Review -->
+        <div class="card result-card" id="result-card">
+
+          <!-- IDLE STATE (Full-Bleed Diagnostic Readiness Canvas — Zero Duplicate Log/Learning) -->
+          <div class="idle-state" id="state-idle">
+            <div class="idle-hero-banner">
+              <div class="idle-hero-left">
+                <div class="idle-graphic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="idle-title" data-i18n="idle_title">Ready for Offline Screening</h2>
+                  <p class="idle-subtitle" data-i18n="idle_subtitle">
+                    Select a retinal fundus scan or dermatology lesion photo on the left to execute on-device quality checks, ONNX inference, and Grad-CAM visual attribution.
+                  </p>
+                </div>
+              </div>
+              <span class="brand-pill tabular" id="idle-cutoffs-pill">DR: 1.20 | Skin: 4.07%</span>
+            </div>
+
+            <div class="idle-pipeline-grid">
+              <div class="idle-pipe-card">
+                <div class="idle-pipe-top">
+                  <div class="idle-pipe-badge-row">
+                    <span class="idle-pipe-step">STAGE 01</span>
+                    <div class="idle-pipe-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      </svg>
+                    </div>
+                  </div>
+                  <span class="idle-pipe-title" data-i18n="pipe_1">Quality & Gatekeeper</span>
+                  <span class="idle-pipe-desc">Automated pre-screening validates optical clarity and anatomical domain before running diagnostic weights.</span>
+                </div>
+                <ul class="idle-check-list">
+                  <li><span class="idle-check-dot"></span><span>Minimum resolution & sensor aspect check</span></li>
+                  <li><span class="idle-check-dot"></span><span>Exposure brightness & glare thresholding</span></li>
+                  <li><span class="idle-check-dot"></span><span>Laplacian focus sharpness verification</span></li>
+                  <li><span class="idle-check-dot"></span><span>3-Class anatomical OOD gatekeeper</span></li>
+                </ul>
+              </div>
+
+              <div class="idle-pipe-card">
+                <div class="idle-pipe-top">
+                  <div class="idle-pipe-badge-row">
+                    <span class="idle-pipe-step">STAGE 02</span>
+                    <div class="idle-pipe-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="4" width="16" height="16" rx="2" />
+                        <rect x="9" y="9" width="6" height="6" />
+                        <line x1="9" y1="1" x2="9" y2="4" /><line x1="15" y1="1" x2="15" y2="4" />
+                        <line x1="9" y1="20" x2="9" y2="23" /><line x1="15" y1="20" x2="15" y2="23" />
+                      </svg>
+                    </div>
+                  </div>
+                  <span class="idle-pipe-title" data-i18n="pipe_2">On-Device ONNX</span>
+                  <span class="idle-pipe-desc">Zero-cloud quantized neural inference calibrated for rural Primary Health Centre screening safety.</span>
+                </div>
+                <ul class="idle-check-list">
+                  <li><span class="idle-check-dot"></span><span>Retina DR: EfficientNet-B0 + B3 ensemble</span></li>
+                  <li><span class="idle-check-dot"></span><span>Continuous ICDR severity regression (0–4)</span></li>
+                  <li><span class="idle-check-dot"></span><span>Skin Lesion: 8-class HAM10000 + PAD-UFES-20</span></li>
+                  <li><span class="idle-check-dot"></span><span>High-sensitivity 4.07% malignancy guardrail</span></li>
+                </ul>
+              </div>
+
+              <div class="idle-pipe-card">
+                <div class="idle-pipe-top">
+                  <div class="idle-pipe-badge-row">
+                    <span class="idle-pipe-step">STAGE 03</span>
+                    <div class="idle-pipe-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
+                      </svg>
+                    </div>
+                  </div>
+                  <span class="idle-pipe-title" data-i18n="pipe_3">Grad-CAM & 1-Page PDF</span>
+                  <span class="idle-pipe-desc">Explainable spatial attribution maps paired with an instant bilingual referral report and automatic log archiving.</span>
+                </div>
+                <ul class="idle-check-list">
+                  <li><span class="idle-check-dot"></span><span>Interactive split-curtain Grad-CAM proof</span></li>
+                  <li><span class="idle-check-dot"></span><span>Plain-language English & Kannada summary</span></li>
+                  <li><span class="idle-check-dot"></span><span>Auto-saves to Patient Log & resets intake</span></li>
+                  <li><span class="idle-check-dot"></span><span>Printable 1-page PHC referral sheet</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="idle-triage-protocol-bar">
+              <div class="idle-protocol-header">
+                <span>Standardized Rural PHC Clinical Triage Protocol</span>
+                <span>ICDR & Dermatology Safety Thresholds</span>
+              </div>
+              <div class="idle-protocol-grid">
+                <div class="protocol-pill-card">
+                  <span class="protocol-tier-tag" style="color:var(--triage-normal-fg);">● NORMAL</span>
+                  <span class="protocol-tier-desc">Routine annual PHC checkup; no specialist referral required.</span>
+                </div>
+                <div class="protocol-pill-card">
+                  <span class="protocol-tier-tag" style="color:var(--triage-monitor-fg);">● MONITOR</span>
+                  <span class="protocol-tier-desc">Early mild changes noted; re-screen in 6 months at PHC.</span>
+                </div>
+                <div class="protocol-pill-card">
+                  <span class="protocol-tier-tag" style="color:var(--triage-refer-fg);">● REFER</span>
+                  <span class="protocol-tier-desc">Exceeds safety cut-off; refer to District Hospital specialist.</span>
+                </div>
+                <div class="protocol-pill-card">
+                  <span class="protocol-tier-tag" style="color:var(--triage-urgent-fg);">● REFER URGENT</span>
+                  <span class="protocol-tier-desc">High-risk proliferative or malignant pattern; immediate referral.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- REJECTED STATE -->
+          <div class="rejected-state" id="state-rejected">
+            <div class="rejected-banner">
+              <div class="rejected-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <span id="rejected-title" data-i18n="rejected_title">Photo Rejected — Retake Recommended</span>
+              </div>
+              <ul class="rejected-list" id="rejected-reasons-list"></ul>
+            </div>
+
+            <div class="telemetry-strip" id="rejected-telemetry-strip"></div>
+
+            <div class="rejected-actions">
+              <button type="button" class="btn-obsidian" id="btn-rejected-retake" style="width:auto; padding: 10px 18px;">
+                <span data-i18n="btn_upload_new">Upload New Photo</span>
+              </button>
+              <button type="button" class="btn-ghost" id="btn-rejected-force">
+                <span data-i18n="btn_force_run">Force Run Anyway (Testing)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- SUCCESS STATE -->
+          <div class="success-state" id="state-success">
+
+            <!-- 1. Triage Hero Header -->
+            <div class="triage-hero tier-NORMAL" id="triage-hero">
+              <div>
+                <div class="triage-eyebrow" data-i18n="triage_eyebrow">Recommended Clinical Triage</div>
+                <h2 class="triage-headline" id="triage-headline">—</h2>
+                <div class="triage-meta tabular" id="triage-meta">—</div>
+              </div>
+              <div class="triage-hero-actions">
+                <a href="#" target="_blank" rel="noopener" class="btn-pdf-hero" id="btn-download-pdf">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="12" y1="18" x2="12" y2="12" />
+                    <polyline points="9 15 12 18 15 15" />
+                  </svg>
+                  <span data-i18n="btn_download_pdf">Download 1-Page PDF</span>
+                </a>
+                <button type="button" class="btn-reset-hero" id="btn-reset-report">
+                  <span data-i18n="btn_next_patient">Done / Next Patient</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4-Segment Clinical Triage Bar -->
+            <div class="triage-bar" role="progressbar" aria-label="Clinical Triage Scale">
+              <div class="triage-seg" id="triage-seg-1" data-i18n="tier_normal">Normal</div>
+              <div class="triage-seg" id="triage-seg-2" data-i18n="tier_monitor">Monitor</div>
+              <div class="triage-seg" id="triage-seg-3" data-i18n="tier_refer">Refer</div>
+              <div class="triage-seg" id="triage-seg-4" data-i18n="tier_urgent">Refer Urgently</div>
+            </div>
+
+            <!-- 2. Rural-Friendly "What This Means" Card -->
+            <div class="meaning-card">
+              <div class="meaning-top">
+                <span class="meaning-eyebrow" data-i18n="meaning_eyebrow">What This Means</span>
+                <span class="medical-term-pill" id="medical-term-pill">Medical Term: —</span>
+              </div>
+              <h3 class="meaning-title" id="meaning-title">—</h3>
+              <p class="meaning-body" id="meaning-body">—</p>
+              <div id="why-how-block" style="display:none;margin-top:6px;padding-top:10px;border-top:1px solid var(--border-hairline);">
+                <div class="meaning-eyebrow" style="margin-bottom:4px;">Why &amp; How This Happens</div>
+                <p class="meaning-body" id="why-how-body"></p>
+              </div>
+            </div>
+
+            <!-- 3. Clinical Warnings / Retake Banner -->
+            <div class="warnings-card" id="warnings-card">
+              <div class="warnings-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <span data-i18n="warnings_title">Clinical Notes & Image Quality Warnings</span>
+              </div>
+              <ul class="warnings-list" id="warnings-list"></ul>
+            </div>
+
+            <!-- 4 & 5. Side-by-Side Visual Proof + Precision Model Breakdown Grid -->
+            <div class="visual-breakdown-grid">
+              <!-- 4. Signature Interactive Grad-CAM Inspector -->
+              <div class="gradcam-section" id="gradcam-section">
+                <div class="gradcam-header">
+                  <div class="gradcam-title-group">
+                    <h4 class="gradcam-title" data-i18n="gradcam_title">Grad-CAM Visual Proof</h4>
+                    <span class="gradcam-subtitle" data-i18n="gradcam_subtitle">Swipe slider or switch view to verify AI attention focus</span>
+                  </div>
+                  <div class="mode-segmented" role="group" aria-label="Grad-CAM Compare Mode">
+                    <button type="button" class="mode-btn active" data-cam-mode="split" id="btn-cam-split" data-i18n="cam_split">Split Compare</button>
+                    <button type="button" class="mode-btn" data-cam-mode="sbs" id="btn-cam-sbs" data-i18n="cam_sbs">Side-by-Side</button>
+                  </div>
+                </div>
+
+                <!-- Split Compare Mode (Default) -->
+                <div class="split-compare-wrap" id="split-compare-wrap">
+                  <img id="cam-split-orig" class="split-img" alt="Original aligned scan" />
+                  <div class="split-heatmap-layer" id="split-heatmap-layer">
+                    <img id="cam-split-heat" class="split-img" alt="Grad-CAM attention map" />
+                  </div>
+                  <div class="split-divider" id="split-divider"></div>
+                  <div class="split-handle" id="split-handle" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="15 18 9 12 15 6" transform="translate(-3, 0)" />
+                      <polyline points="9 18 15 12 9 6" transform="translate(3, 0)" />
+                    </svg>
+                  </div>
+                  <input type="range" min="0" max="100" value="50" class="split-range-input" id="split-range-input" aria-label="Compare Original and AI Focus Map" />
+                  <span class="corner-tag left" data-i18n="tag_original">Original</span>
+                  <span class="corner-tag right" data-i18n="tag_heatmap">AI Focus Map</span>
+                </div>
+
+                <!-- Side-by-Side Mode -->
+                <div class="side-by-side-wrap" id="side-by-side-wrap">
+                  <div class="sbs-frame">
+                    <img id="cam-sbs-orig" alt="Original aligned photo" />
+                    <span class="corner-tag left" data-i18n="tag_original">Original</span>
+                  </div>
+                  <div class="sbs-frame">
+                    <img id="cam-sbs-heat" alt="Grad-CAM attention map" />
+                    <span class="corner-tag right" data-i18n="tag_heatmap">AI Focus Map</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5. Precision Model Breakdown -->
+              <div class="breakdown-col" id="breakdown-dr" style="display:none;">
+                <div class="metrics-grid-4">
+                  <div class="stat-block">
+                    <div class="stat-label" data-i18n="dr_stat_score">Severity Score (0–4)</div>
+                    <div class="stat-value tabular" id="dr-val-score">—</div>
+                    <div class="stat-sub" data-i18n="dr_stat_score_sub">Continuous regression</div>
+                  </div>
+                  <div class="stat-block">
+                    <div class="stat-label" data-i18n="dr_stat_cutoff">Referral Cut-off</div>
+                    <div class="stat-value tabular" id="dr-val-cutoff">—</div>
+                    <div class="stat-sub" id="dr-val-cutoff-sub">—</div>
+                  </div>
+                  <div class="stat-block">
+                    <div class="stat-label" data-i18n="dr_stat_grade">Estimated Grade</div>
+                    <div class="stat-value tabular" id="dr-val-grade">—</div>
+                    <div class="stat-sub" id="dr-val-grade-sub">—</div>
+                  </div>
+                  <div class="stat-block">
+                    <div class="stat-label" data-i18n="dr_stat_ensemble">B0 vs B3 Agreement</div>
+                    <div class="stat-value tabular" id="dr-val-ensemble">—</div>
+                    <div class="stat-sub" id="dr-val-ensemble-sub">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="breakdown-col" id="breakdown-skin" style="display:none;">
+                <div class="metrics-grid-3">
+                  <div class="stat-block">
+                    <div class="stat-label" data-i18n="skin_stat_risky">Combined Risky Score</div>
+                    <div class="stat-value tabular" id="skin-val-risky">—</div>
+                    <div class="stat-sub" data-i18n="skin_stat_risky_sub">MEL + BCC + SCC + AKIEC</div>
+                  </div>
+                  <div class="stat-block">
+                    <div class="stat-label" data-i18n="skin_stat_cutoff">Safety Cut-off</div>
+                    <div class="stat-value tabular" id="skin-val-cutoff">—</div>
+                    <div class="stat-sub" id="skin-val-cutoff-sub">—</div>
+                  </div>
+                  <div class="stat-block">
+                    <div class="stat-label" data-i18n="skin_stat_top">Closest Match</div>
+                    <div class="stat-value tabular" id="skin-val-top">—</div>
+                    <div class="stat-sub" id="skin-val-top-sub">—</div>
+                  </div>
+                </div>
+
+                <div class="skin-breakdown-box">
+                  <div class="breakdown-header">
+                    <span class="breakdown-title" data-i18n="skin_8class_title">8-Class Probability Breakdown</span>
+                    <div class="breakdown-legend">
+                      <span><span class="legend-dot" style="background:#E11D48;"></span><span data-i18n="legend_risky">Risky (MEL, BCC, SCC, AKIEC)</span></span>
+                      <span><span class="legend-dot" style="background:#0F766E;"></span><span data-i18n="legend_benign">Benign (NV, BKL, DF, VASC)</span></span>
+                    </div>
+                  </div>
+                  <div class="prob-list" id="skin-prob-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. Compact Doctor Verification Bar (Active Learning) -->
+            <div class="verification-bar" id="verification-bar">
+              <div class="verification-main">
+                <div class="verification-prompt">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 11l3 3L22 4" />
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                  </svg>
+                  <span data-i18n="verify_prompt">Clinician Check — Does this match your exam?</span>
+                </div>
+                <div class="verification-btns">
+                  <button type="button" class="btn-verify confirm" id="btn-verify-confirm" data-i18n="btn_confirm_correct">✓ Confirm Correct</button>
+                  <button type="button" class="btn-verify correct" id="btn-verify-open-drawer" data-i18n="btn_log_correction">✎ Log Correction</button>
+                </div>
+              </div>
+
+              <div class="correction-drawer" id="correction-drawer">
+                <div class="field-group">
+                  <label class="field-label" for="select-true-label" data-i18n="label_true_finding">True Clinical Finding</label>
+                  <select id="select-true-label" class="clean-select"></select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="input-reviewer-notes" data-i18n="label_clinician_notes">Clinician Notes (Optional)</label>
+                  <input type="text" id="input-reviewer-notes" class="clean-input" style="background:#FFFFFF; border-color:var(--border-subtle); padding:8px 11px;" placeholder="e.g. Border irregularity noted" />
+                </div>
+                <button type="button" class="btn-submit-feedback" id="btn-submit-correction" data-i18n="btn_save_feedback">Save Correction</button>
+              </div>
+            </div>
+
+            <!-- 7. Subtle Mandatory Medical Disclaimer Footer -->
+            <div class="disclaimer-footer" id="disclaimer-footer"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         C. VIEW 2 — "PATIENT LOG"
+         ====================================================================== -->
+    <section class="view-section" id="view-log">
+      <div class="card log-card">
+        <div class="log-toolbar">
+          <div class="log-title-group">
+            <h1 class="panel-title" style="font-size:1.12rem;" data-i18n="log_title">Offline Patient Screening Log</h1>
+            <span class="brand-pill tabular" id="log-total-pill">0 records</span>
+          </div>
+
+          <div class="log-controls">
+            <div class="search-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="search" id="log-search-input" class="search-input" placeholder="Search patient or ID..." data-i18n-placeholder="placeholder_search_log" />
+            </div>
+
+            <div class="mode-segmented" role="group" aria-label="Track Filter">
+              <button type="button" class="mode-btn active" data-log-track="all" data-i18n="filter_all">All</button>
+              <button type="button" class="mode-btn" data-log-track="dr" data-i18n="filter_dr">Retina DR</button>
+              <button type="button" class="mode-btn" data-log-track="skin" data-i18n="filter_skin">Skin</button>
+            </div>
+
+            <select id="log-triage-filter" class="filter-select" aria-label="Filter by Triage">
+              <option value="all" data-i18n="triage_all">All Triage Tiers</option>
+              <option value="NORMAL">NORMAL</option>
+              <option value="MONITOR">MONITOR</option>
+              <option value="REFER">REFER</option>
+              <option value="REFER_URGENT">REFER_URGENT</option>
+            </select>
+
+            <button type="button" class="btn-icon-pill" id="btn-refresh-log">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+              </svg>
+              <span data-i18n="btn_refresh">Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="clinical-table" aria-label="Patient Screening Log">
+            <thead>
+              <tr>
+                <th data-i18n="th_id">Record ID</th>
+                <th data-i18n="th_time">Timestamp</th>
+                <th data-i18n="th_patient">Patient</th>
+                <th data-i18n="th_track">Modality</th>
+                <th data-i18n="th_triage">Triage</th>
+                <th data-i18n="th_finding">Clinical Summary</th>
+                <th data-i18n="th_score">Primary Score</th>
+                <th data-i18n="th_latency">Latency</th>
+                <th data-i18n="th_report">Report</th>
+              </tr>
+            </thead>
+            <tbody id="log-table-body"></tbody>
+          </table>
+          <div class="empty-log-state" id="log-empty-state" style="display:none;" data-i18n="log_empty">
+            No matching clinical records found in local SQLite database.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         D. VIEW 3 — "ACTIVE LEARNING"
+         ====================================================================== -->
+    <section class="view-section" id="view-learning">
+      <div class="al-header-bar">
+        <div>
+          <h1 class="panel-title" style="font-size:1.15rem;" data-i18n="al_view_title">Clinician Verification & Active Learning</h1>
+          <p class="panel-subtitle" style="margin-top:2px;" data-i18n="al_view_subtitle">
+            On-device clinician feedback loop tracking diagnostic concordance and staging corrections for local model head calibration.
+          </p>
+        </div>
+        <button type="button" class="btn-icon-pill" id="btn-refresh-al">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10" />
+            <polyline points="1 20 1 14 7 14" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+          <span data-i18n="btn_refresh">Refresh</span>
+        </button>
+      </div>
+
+      <div class="al-grid">
+        <!-- Retina (DR) Verification Card -->
+        <div class="card al-card">
+          <div class="al-card-top">
+            <h2 class="al-card-title" data-i18n="al_dr_title">Retina (DR) Verification</h2>
+            <span class="al-queue-pill tabular" id="al-dr-queue-pill">0 / 20</span>
+          </div>
+
+          <div class="al-kpi-row">
+            <div class="al-kpi-box">
+              <div class="al-kpi-label" data-i18n="al_kpi_reviewed">Reviewed</div>
+              <div class="al-kpi-val tabular" id="al-dr-reviewed">—</div>
+            </div>
+            <div class="al-kpi-box">
+              <div class="al-kpi-label" data-i18n="al_kpi_accuracy">Live Accuracy</div>
+              <div class="al-kpi-val tabular" id="al-dr-accuracy">—</div>
+            </div>
+            <div class="al-kpi-box">
+              <div class="al-kpi-label" data-i18n="al_kpi_corrections">Corrections Logged</div>
+              <div class="al-kpi-val tabular" id="al-dr-mistakes">—</div>
+            </div>
+          </div>
+
+          <div class="al-progress-block">
+            <div class="al-progress-meta">
+              <span id="al-dr-status-note" data-i18n="al_retrain_batch">Retrain batch queue progress</span>
+              <span class="tabular" id="al-dr-pct">0%</span>
+            </div>
+            <div class="al-progress-track">
+              <div class="al-progress-fill" id="al-dr-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skin Lesion Verification Card -->
+        <div class="card al-card">
+          <div class="al-card-top">
+            <h2 class="al-card-title" data-i18n="al_skin_title">Skin Lesion Verification</h2>
+            <span class="al-queue-pill tabular" id="al-skin-queue-pill">0 / 20</span>
+          </div>
+
+          <div class="al-kpi-row">
+            <div class="al-kpi-box">
+              <div class="al-kpi-label" data-i18n="al_kpi_reviewed">Reviewed</div>
+              <div class="al-kpi-val tabular" id="al-skin-reviewed">—</div>
+            </div>
+            <div class="al-kpi-box">
+              <div class="al-kpi-label" data-i18n="al_kpi_accuracy">Live Accuracy</div>
+              <div class="al-kpi-val tabular" id="al-skin-accuracy">—</div>
+            </div>
+            <div class="al-kpi-box">
+              <div class="al-kpi-label" data-i18n="al_kpi_corrections">Corrections Logged</div>
+              <div class="al-kpi-val tabular" id="al-skin-mistakes">—</div>
+            </div>
+          </div>
+
+          <div class="al-progress-block">
+            <div class="al-progress-meta">
+              <span id="al-skin-status-note" data-i18n="al_retrain_batch">Retrain batch queue progress</span>
+              <span class="tabular" id="al-skin-pct">0%</span>
+            </div>
+            <div class="al-progress-track">
+              <div class="al-progress-fill" id="al-skin-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="al-note-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
+        </svg>
+        <span data-i18n="al_explainer">
+          When visiting medical officers confirm or correct screening predictions in the workbench, verified labels are stored in the local SQLite feedback table. Once 20 corrections accumulate for a modality, an offline head-calibration batch is ready for local weight refinement without patient images ever leaving the PHC.
+        </span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+
+      /* ======================================================================
+         BILINGUAL DICTIONARY (EN | ಕನ್ನಡ)
+         ====================================================================== */
+      const I18N = {
+        en: {
+          app_title: "Pixel Pulse",
+          offline_phc_pill: "OFFLINE PHC",
+          nav_screening: "Screening",
+          nav_patient_log: "Patient Log",
+          nav_active_learning: "Active Learning",
+          health_ready: "Offline Ready",
+          health_degraded: "Check Engine",
+          popover_header: "On-Device Diagnostics",
+          pop_onnx: "ONNX Engine",
+          pop_gradcam: "Grad-CAM",
+          pop_gatekeeper: "3-Class Gatekeeper",
+          pop_dr_cutoff: "DR Cut-off",
+          pop_skin_cutoff: "Skin Cut-off",
+          intake_title: "Patient Intake & Capture",
+          intake_step: "Step 1 of 2",
+          mode_dr_name: "Retina (DR)",
+          mode_dr_desc: "Diabetic Eye Scan",
+          mode_skin_name: "Skin Lesion",
+          mode_skin_desc: "Dermatology Triage",
+          tip_dr: "Use a colour retinal fundus photo with macula and optic disc centered.",
+          tip_skin: "Centre the skin lesion clearly; avoid fingers, hair, or harsh flash glare.",
+          label_patient_name: "Patient Name",
+          placeholder_name: "Optional patient name",
+          label_patient_age: "Age (yrs)",
+          drop_title: "Drop clinical image here, or click to browse",
+          drop_hint: "Supports fundus camera or macro clinical captures (JPG, PNG, BMP)",
+          drop_btn: "Choose Image",
+          btn_replace: "Replace",
+          running_onnx: "Running offline ONNX & Grad-CAM...",
+          btn_run_screening: "Run Offline Screening",
+          label_override_gate: "Override Quality Gate (Testing Only)",
+          idle_title: "Ready for Offline Screening",
+          idle_subtitle: "Select a retinal fundus scan or dermatology lesion photo on the left to execute on-device quality checks, ONNX inference, and Grad-CAM visual attribution.",
+          pipe_1: "Quality & Gatekeeper",
+          pipe_2: "On-Device ONNX",
+          pipe_3: "Grad-CAM & 1-Page PDF",
+          rejected_title: "Photo Rejected — Retake Recommended",
+          btn_upload_new: "Upload New Photo",
+          btn_force_run: "Force Run Anyway (Testing)",
+          triage_eyebrow: "Recommended Clinical Triage",
+          btn_download_pdf: "Download 1-Page PDF",
+          btn_next_patient: "Done / Next Patient",
+          tier_normal: "Normal",
+          tier_monitor: "Monitor",
+          tier_refer: "Refer",
+          tier_urgent: "Refer Urgently",
+          meaning_eyebrow: "What This Means",
+          warnings_title: "Clinical Notes & Image Quality Warnings",
+          gradcam_title: "Grad-CAM Visual Proof",
+          gradcam_subtitle: "Swipe slider or switch view to verify AI attention focus",
+          cam_split: "Split Compare",
+          cam_sbs: "Side-by-Side",
+          tag_original: "Original",
+          tag_heatmap: "AI Focus Map",
+          dr_stat_score: "Severity Score (0–4)",
+          dr_stat_score_sub: "Continuous regression",
+          dr_stat_cutoff: "Referral Cut-off",
+          dr_stat_grade: "Estimated Grade",
+          dr_stat_ensemble: "B0 vs B3 Agreement",
+          skin_stat_risky: "Combined Risky Score",
+          skin_stat_risky_sub: "MEL + BCC + SCC + AKIEC",
+          skin_stat_cutoff: "Safety Cut-off",
+          skin_stat_top: "Closest Match",
+          skin_8class_title: "8-Class Probability Breakdown",
+          legend_risky: "Risky (MEL, BCC, SCC, AKIEC)",
+          legend_benign: "Benign (NV, BKL, DF, VASC)",
+          verify_prompt: "Clinician Check — Does this match your exam?",
+          btn_confirm_correct: "✓ Confirm Correct",
+          btn_log_correction: "✎ Log Correction",
+          label_true_finding: "True Clinical Finding",
+          label_clinician_notes: "Clinician Notes (Optional)",
+          btn_save_feedback: "Save Correction",
+          log_title: "Offline Patient Screening Log",
+          placeholder_search_log: "Search patient or ID...",
+          filter_all: "All",
+          filter_dr: "Retina DR",
+          filter_skin: "Skin",
+          triage_all: "All Triage Tiers",
+          btn_refresh: "Refresh",
+          th_id: "Record ID",
+          th_time: "Timestamp",
+          th_patient: "Patient",
+          th_track: "Modality",
+          th_triage: "Triage",
+          th_finding: "Clinical Summary",
+          th_score: "Primary Score",
+          th_latency: "Latency",
+          th_report: "Report",
+          log_empty: "No matching clinical records found in local SQLite database.",
+          al_view_title: "Clinician Verification & Active Learning",
+          al_view_subtitle: "On-device clinician feedback loop tracking diagnostic concordance and staging corrections for local model head calibration.",
+          al_dr_title: "Retina (DR) Verification",
+          al_skin_title: "Skin Lesion Verification",
+          al_kpi_reviewed: "Reviewed",
+          al_kpi_accuracy: "Live Accuracy",
+          al_kpi_corrections: "Corrections Logged",
+          al_retrain_batch: "Retrain batch queue progress",
+          al_explainer: "When visiting medical officers confirm or correct screening predictions in the workbench, verified labels are stored in the local SQLite feedback table. Once 20 corrections accumulate for a modality, an offline head-calibration batch is ready for local weight refinement without patient images ever leaving the PHC."
+        },
+        kn: {
+          app_title: "ಪಿಕ್ಸೆಲ್ ಪಲ್ಸ್",
+          offline_phc_pill: "ಆಫ್‌ಲೈನ್ PHC",
+          nav_screening: "ತಪಾಸಣೆ",
+          nav_patient_log: "ರೋಗಿಗಳ ದಾಖಲೆ",
+          nav_active_learning: "ಸಕ್ರಿಯ ಕಲಿಕೆ",
+          health_ready: "ಆಫ್‌ಲೈನ್ ಸಿದ್ಧ",
+          health_degraded: "ಎಂಜಿನ್ ಪರಿಶೀಲಿಸಿ",
+          popover_header: "ಸಾಧನದ ಸ್ಥಿತಿಗತಿ",
+          pop_onnx: "ONNX ಎಂಜಿನ್",
+          pop_gradcam: "Grad-CAM",
+          pop_gatekeeper: "3-ವರ್ಗ ಗೇಟ್‌ಕೀಪರ್",
+          pop_dr_cutoff: "DR ಮಿತಿ",
+          pop_skin_cutoff: "ಚರ್ಮದ ಮಿತಿ",
+          intake_title: "ರೋಗಿಯ ವಿವರ ಮತ್ತು ಫೋಟೋ",
+          intake_step: "ಹಂತ 1 / 2",
+          mode_dr_name: "ರೆಟಿನಾ (DR)",
+          mode_dr_desc: "ಮಧುಮೇಹ ಕಣ್ಣಿನ ತಪಾಸಣೆ",
+          mode_skin_name: "ಚರ್ಮದ ಮಚ್ಚೆ",
+          mode_skin_desc: "ಚರ್ಮರೋಗ ತಪಾಸಣೆ",
+          tip_dr: "ಕಣ್ಣಿನ ನರ ಮತ್ತು ಮ್ಯಾಕ್ಯುಲಾ ಸ್ಪಷ್ಟವಾಗಿರುವ ಬಣ್ಣದ ಫಂಡಸ್ ಫೋಟೋ ಬಳಸಿ.",
+          tip_skin: "ಚರ್ಮದ ಮಚ್ಚೆಯನ್ನು ಮಧ್ಯದಲ್ಲಿರಿಸಿ; ಬೆರಳುಗಳು ಅಥವಾ ಫ್ಲ್ಯಾಶ್ ಹೊಳಪು ಇರಬಾರದು.",
+          label_patient_name: "ರೋಗಿಯ ಹೆಸರು",
+          placeholder_name: "ರೋಗಿಯ ಹೆಸರು (ಐಚ್ಛಿಕ)",
+          label_patient_age: "ವಯಸ್ಸು",
+          drop_title: "ಫೋಟೋವನ್ನು ಇಲ್ಲಿ ಎಳೆಯಿರಿ ಅಥವಾ ಆಯ್ಕೆ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ",
+          drop_hint: "ಫಂಡಸ್ ಕ್ಯಾಮೆರಾ ಅಥವಾ ಸ್ಮಾರ್ಟ್‌ಫೋನ್ ಫೋಟೋ (JPG, PNG, BMP)",
+          drop_btn: "ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ",
+          btn_replace: "ಬದಲಾಯಿಸಿ",
+          running_onnx: "ಆಫ್‌ಲೈನ್ ONNX ಮತ್ತು Grad-CAM ನಡೆಯುತ್ತಿದೆ...",
+          btn_run_screening: "ಆಫ್‌ಲೈನ್ AI ತಪಾಸಣೆ ನಡೆಸಿ",
+          label_override_gate: "ಗುಣಮಟ್ಟದ ಪರೀಕ್ಷೆ ಬೈಪಾಸ್ ಮಾಡಿ (ಪರೀಕ್ಷೆಗಾಗಿ ಮಾತ್ರ)",
+          idle_title: "ಆಫ್‌ಲೈನ್ ತಪಾಸಣೆಗೆ ಸಿದ್ಧವಾಗಿದೆ",
+          idle_subtitle: "ಗುಣಮಟ್ಟದ ಪರಿಶೀಲನೆ, ONNX ವಿಶ್ಲೇಷಣೆ ಮತ್ತು Grad-CAM ದೃಶ್ಯ ಸಾಕ್ಷ್ಯಕ್ಕಾಗಿ ಎಡಭಾಗದಲ್ಲಿ ರೆಟಿನಾ ಅಥವಾ ಚರ್ಮದ ಫೋಟೋವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+          pipe_1: "ಗುಣಮಟ್ಟ ಮತ್ತು ಗೇಟ್‌ಕೀಪರ್",
+          pipe_2: "ಆನ್-ಡಿವೈಸ್ ONNX",
+          pipe_3: "Grad-CAM ಮತ್ತು 1-ಪುಟದ PDF",
+          rejected_title: "ಫೋಟೋ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ — ದಯವಿಟ್ಟು ಮರು-ಫೋಟೋ ತೆಗೆಯಿರಿ",
+          btn_upload_new: "ಹೊಸ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+          btn_force_run: "ಬಲವಂತವಾಗಿ ತಪಾಸಣೆ ನಡೆಸಿ (ಪರೀಕ್ಷೆ)",
+          triage_eyebrow: "ಶಿಫಾರಸು ಮಾಡಲಾದ ಕ್ರಮ",
+          btn_download_pdf: "1-ಪುಟದ PDF ಡೌನ್‌ಲೋಡ್",
+          btn_next_patient: "ಮುಂದಿನ ರೋಗಿ / ತೆರವುಗೊಳಿಸಿ",
+          tier_normal: "ಸಾಮಾನ್ಯ",
+          tier_monitor: "ಗಮನಿಸಿ",
+          tier_refer: "ರೆಫರ್ ಮಾಡಿ",
+          tier_urgent: "ತುರ್ತು ರೆಫರ್",
+          meaning_eyebrow: "ಇದರ ಸರಳ ಅರ್ಥ",
+          warnings_title: "ವೈದ್ಯಕೀಯ ಸೂಚನೆಗಳು ಮತ್ತು ಫೋಟೋ ಎಚ್ಚರಿಕೆಗಳು",
+          gradcam_title: "Grad-CAM ದೃಶ್ಯ ಸಾಕ್ಷ್ಯ",
+          gradcam_subtitle: "AI ಗಮನವನ್ನು ಪರಿಶೀಲಿಸಲು ಸ್ಲೈಡರ್ ಎಳೆಯಿರಿ",
+          cam_split: "ಸ್ಪ್ಲಿಟ್ ಹೋಲಿಕೆ",
+          cam_sbs: "ಅಕ್ಕಪಕ್ಕದಲ್ಲಿ",
+          tag_original: "ಮೂಲ ಫೋಟೋ",
+          tag_heatmap: "AI ಗಮನ ನಕ್ಷೆ",
+          dr_stat_score: "ತೀವ್ರತೆಯ ಅಂಕ (0–4)",
+          dr_stat_score_sub: "ನಿರಂತರ ಮಾಪನ",
+          dr_stat_cutoff: "ರೆಫರಲ್ ಮಿತಿ",
+          dr_stat_grade: "ಅಂದಾಜು ಗ್ರೇಡ್",
+          dr_stat_ensemble: "B0 vs B3 ಹೊಂದಾಣಿಕೆ",
+          skin_stat_risky: "ಒಟ್ಟು ಅಪಾಯದ ಅಂಕ",
+          skin_stat_risky_sub: "MEL + BCC + SCC + AKIEC",
+          skin_stat_cutoff: "ಸುರಕ್ಷತಾ ಮಿತಿ",
+          skin_stat_top: "ಹತ್ತಿರದ ಹೊಂದಾಣಿಕೆ",
+          skin_8class_title: "8-ವರ್ಗಗಳ ಸಾಧ್ಯತೆಯ ವಿವರ",
+          legend_risky: "ಅಪಾಯಕಾರಿ (MEL, BCC, SCC, AKIEC)",
+          legend_benign: "ಸಾಮಾನ್ಯ (NV, BKL, DF, VASC)",
+          verify_prompt: "ವೈದ್ಯರ ಪರಿಶೀಲನೆ — ಈ ಫಲಿತಾಂಶ ಸರಿಯಾಗಿದೆಯೇ?",
+          btn_confirm_correct: "✓ ಸರಿಯಾಗಿದೆ",
+          btn_log_correction: "✎ ತಿದ್ದುಪಡಿ ದಾಖಲಿಸಿ",
+          label_true_finding: "ನಿಜವಾದ ವೈದ್ಯಕೀಯ ಸ್ಥಿತಿ",
+          label_clinician_notes: "ವೈದ್ಯರ ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)",
+          btn_save_feedback: "ತಿದ್ದುಪಡಿ ಉಳಿಸಿ",
+          log_title: "ಆಫ್‌ಲೈನ್ ರೋಗಿಗಳ ತಪಾಸಣಾ ದಾಖಲೆ",
+          placeholder_search_log: "ರೋಗಿಯ ಹೆಸರು ಅಥವಾ ID ಹುಡುಕಿ...",
+          filter_all: "ಎಲ್ಲಾ",
+          filter_dr: "ರೆಟಿನಾ DR",
+          filter_skin: "ಚರ್ಮ",
+          triage_all: "ಎಲ್ಲಾ ವಿಭಾಗಗಳು",
+          btn_refresh: "ರಿಫ್ರೆಶ್",
+          th_id: "ದಾಖಲೆ ID",
+          th_time: "ಸಮಯ",
+          th_patient: "ರೋಗಿ",
+          th_track: "ವಿಭಾಗ",
+          th_triage: "ಶಿಫಾರಸು",
+          th_finding: "ಫಲಿತಾಂಶ",
+          th_score: "ಅಂಕ",
+          th_latency: "ವೇಗ",
+          th_report: "ವರದಿ",
+          log_empty: "ಸ್ಥಳೀಯ SQLite ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿ ಯಾವುದೇ ದಾಖಲೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.",
+          al_view_title: "ವೈದ್ಯರ ಪರಿಶೀಲನೆ ಮತ್ತು ಸಕ್ರಿಯ ಕಲಿಕೆ",
+          al_view_subtitle: "ಸ್ಥಳೀಯ ಮಾದರಿ ಸುಧಾರಣೆಗಾಗಿ ವೈದ್ಯರ ಪ್ರತಿಕ್ರಿಯೆ ಮತ್ತು ನಿಖರತೆಯ ಟ್ರ್ಯಾಕಿಂಗ್.",
+          al_dr_title: "ರೆಟಿನಾ (DR) ಪರಿಶೀಲನೆ",
+          al_skin_title: "ಚರ್ಮದ ಮಚ್ಚೆ ಪರಿಶೀಲನೆ",
+          al_kpi_reviewed: "ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+          al_kpi_accuracy: "ನಿಖರತೆ",
+          al_kpi_corrections: "ತಿದ್ದುಪಡಿಗಳು",
+          al_retrain_batch: "ಮರು-ತರಬೇತಿ ಬ್ಯಾಚ್ ಪ್ರಗತಿ",
+          al_explainer: "ವೈದ್ಯರು ತಪಾಸಣಾ ಫಲಿತಾಂಶಗಳನ್ನು ದೃಢೀಕರಿಸಿದಾಗ ಅಥವಾ ತಿದ್ದಿದಾಗ, ಅವುಗಳನ್ನು ಸ್ಥಳೀಯ SQLite ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತದೆ. 20 ತಿದ್ದುಪಡಿಗಳು ಪೂರ್ಣಗೊಂಡ ನಂತರ ಆಫ್‌ಲೈನ್ ಮಾದರಿ ಮರು-ತರಬೇತಿ ಸಿದ್ಧವಾಗುತ್ತದೆ."
+        }
+      };
+
+      const SKIN_CLASSES_META = {
+        mel: {
+          code: "MEL",
+          name_en: "Melanoma",
+          name_kn: "ಮೆಲನೋಮ (Melanoma)",
+          plain_en: "High-risk pigment skin cancer — urgent specialist biopsy needed",
+          plain_kn: "ಅಪಾಯಕಾರಿ ಚರ್ಮದ ಕ್ಯಾನ್ಸರ್ — ತುರ್ತು ತಜ್ಞರ ತಪಾಸಣೆ ಅಗತ್ಯ",
+          risky: true
+        },
+        bcc: {
+          code: "BCC",
+          name_en: "Basal Cell Carcinoma",
+          name_kn: "ಬೇಸಲ್ ಸೆಲ್ ಕಾರ್ಸಿನೋಮ (BCC)",
+          plain_en: "Slow-growing skin cancer — requires dermatologist referral",
+          plain_kn: "ನಿಧಾನವಾಗಿ ಬೆಳೆಯುವ ಚರ್ಮದ ಕ್ಯಾನ್ಸರ್ — ಚರ್ಮರೋಗ ತಜ್ಞರ ಸಲಹೆ ಅಗತ್ಯ",
+          risky: true
+        },
+        scc: {
+          code: "SCC",
+          name_en: "Squamous Cell Carcinoma",
+          name_kn: "ಸ್ಕ್ವಾಮಸ್ ಸೆಲ್ ಕಾರ್ಸಿನೋಮ (SCC)",
+          plain_en: "Surface skin cancer — needs clinical excision / biopsy",
+          plain_kn: "ಮೇಲ್ಪದರದ ಚರ್ಮದ ಕ್ಯಾನ್ಸರ್ — ತಜ್ಞರ ಪರೀಕ್ಷೆ ಅಗತ್ಯ",
+          risky: true
+        },
+        akiec: {
+          code: "AKIEC",
+          name_en: "Actinic Keratosis / Bowen's Disease",
+          name_kn: "ಆಕ್ಟಿನಿಕ್ ಕೆರಟೋಸಿಸ್ (AKIEC)",
+          plain_en: "Pre-cancerous sun-damaged patch — early treatment prevents progression",
+          plain_kn: "ಕ್ಯಾನ್ಸರ್ ಪೂರ್ವ ಚರ್ಮದ ಮಚ್ಚೆ — ಆರಂಭಿಕ ಚಿಕಿತ್ಸೆ ಅಗತ್ಯ",
+          risky: true
+        },
+        nv: {
+          code: "NV",
+          name_en: "Melanocytic Nevus",
+          name_kn: "ಸಾಮಾನ್ಯ ಮಚ್ಚೆ (Nevus)",
+          plain_en: "Common harmless mole — normal pigment spot",
+          plain_kn: "ಸಾಮಾನ್ಯ ನಿರುಪದ್ರವಿ ಮಚ್ಚೆ",
+          risky: false
+        },
+        bkl: {
+          code: "BKL",
+          name_en: "Benign Keratosis-like Lesion",
+          name_kn: "ಬೆನಿಗ್ನ್ ಕೆರಟೋಸಿಸ್ (BKL)",
+          plain_en: "Harmless age spot or seborrheic keratosis",
+          plain_kn: "ವಯಸ್ಸಿನಿಂದ ಬರುವ ಸಾಮಾನ್ಯ ನಿರುಪದ್ರವಿ ಕಲೆ",
+          risky: false
+        },
+        df: {
+          code: "DF",
+          name_en: "Dermatofibroma",
+          name_kn: "ಡರ್ಮಟೊಫೈಬ್ರೋಮ (DF)",
+          plain_en: "Harmless firm skin bump (often after minor insect bite)",
+          plain_kn: "ಸಾಮಾನ್ಯ ಗಟ್ಟಿಯಾದ ಚರ್ಮದ ಗುಳ್ಳೆ",
+          risky: false
+        },
+        vasc: {
+          code: "VASC",
+          name_en: "Vascular Lesion",
+          name_kn: "ರಕ್ತನಾಳದ ಮಚ್ಚೆ (Vascular)",
+          plain_en: "Harmless blood-vessel spot (cherry angioma / hemangioma)",
+          plain_kn: "ನಿರುಪದ್ರವಿ ರಕ್ತನಾಳದ ಕೆಂಪು ಮಚ್ಚೆ",
+          risky: false
+        }
+      };
+
+      /* ======================================================================
+         APPLICATION STATE
+         ====================================================================== */
+      const state = {
+        lang: "en",
+        activeView: "screening",
+        mode: "dr",
+        selectedFile: null,
+        lastResult: null,
+        historyRecords: [],
+        logTrackFilter: "all",
+        logTriageFilter: "all",
+        logSearchQuery: ""
+      };
+
+      /* ======================================================================
+         UTILITY HELPERS
+         ====================================================================== */
+      function formatSkinCutoff(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return "4.07%";
+        const pct = num <= 1 ? num * 100 : num;
+        return pct.toFixed(2) + "%";
+      }
+
+      function formatRecordId(id) {
+        if (id === null || id === undefined || id === "") return "PP-0000";
+        const str = String(id);
+        if (str.startsWith("PP-")) return str;
+        const num = parseInt(str, 10);
+        if (Number.isFinite(num)) {
+          return "PP-" + String(num).padStart(4, "0");
+        }
+        return str;
+      }
+
+      function showToast(message, isError) {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        toast.className = "toast" + (isError ? " error" : "");
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(8px)";
+          toast.style.transition = "all 220ms ease";
+          setTimeout(() => toast.remove(), 240);
+        }, 3400);
+      }
+
+      /* ======================================================================
+         LANGUAGE & I18N TRANSLATION
+         ====================================================================== */
+      function applyLanguage() {
+        const dict = I18N[state.lang] || I18N.en;
+        document.documentElement.lang = state.lang === "kn" ? "kn" : "en";
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-placeholder");
+          if (dict[key]) el.setAttribute("placeholder", dict[key]);
+        });
+
+        // Update dynamic capture tip
+        const tipEl = document.getElementById("capture-tip-text");
+        tipEl.textContent = state.mode === "dr" ? dict.tip_dr : dict.tip_skin;
+
+        // Re-render active result if present
+        if (state.lastResult && state.lastResult.status === "ok") {
+          renderSuccessState(state.lastResult);
+        }
+      }
+
+      /* ======================================================================
+         NAVIGATION & MODALITY SWITCHING
+         ====================================================================== */
+      function switchView(viewName) {
+        state.activeView = viewName;
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-view") === viewName);
+        });
+        document.querySelectorAll(".view-section").forEach((sec) => {
+          sec.classList.toggle("active", sec.id === "view-" + viewName);
+        });
+
+        if (viewName === "log") fetchHistory();
+        if (viewName === "learning") fetchFeedbackStats();
+      }
+
+      function switchModality(mode) {
+        state.mode = mode;
+        const btnDr = document.getElementById("mode-btn-dr");
+        const btnSkin = document.getElementById("mode-btn-skin");
+        btnDr.classList.toggle("active", mode === "dr");
+        btnDr.setAttribute("aria-checked", String(mode === "dr"));
+        btnSkin.classList.toggle("active", mode === "skin");
+        btnSkin.setAttribute("aria-checked", String(mode === "skin"));
+
+        const dict = I18N[state.lang] || I18N.en;
+        document.getElementById("capture-tip-text").textContent = mode === "dr" ? dict.tip_dr : dict.tip_skin;
+      }
+
+      /* ======================================================================
+         FILE UPLOAD & PREVIEW STAGE
+         ====================================================================== */
+      function handleFileSelected(file) {
+        if (!file) return;
+        state.selectedFile = file;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = document.getElementById("preview-img");
+          img.onload = function () {
+            const kb = Math.max(1, Math.round(file.size / 1024));
+            document.getElementById("preview-meta-pill").textContent =
+              `${file.name} • ${img.naturalWidth}×${img.naturalHeight}px • ${kb} KB`;
+          };
+          img.src = e.target.result;
+          document.getElementById("dropzone").style.display = "none";
+          document.getElementById("preview-stage").classList.add("active");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function clearSelectedFile() {
+        state.selectedFile = null;
+        document.getElementById("file-input").value = "";
+        document.getElementById("preview-img").removeAttribute("src");
+        document.getElementById("preview-stage").classList.remove("active");
+        document.getElementById("dropzone").style.display = "flex";
+      }
+
+      function resetIntakeAfterReport() {
+        clearSelectedFile();
+        document.getElementById("input-patient-name").value = "";
+        document.getElementById("input-patient-age").value = "";
+        document.getElementById("checkbox-bypass").checked = false;
+      }
+
+      function resetReportPanel() {
+        state.lastResult = null;
+        document.getElementById("state-success").classList.remove("active");
+        document.getElementById("state-rejected").classList.remove("active");
+        document.getElementById("state-idle").style.display = "flex";
+        document.getElementById("result-card").classList.remove("has-content");
+        resetIntakeAfterReport();
+      }
+
+      /* ======================================================================
+         API 1: GET /health
+         ====================================================================== */
+      async function fetchHealth() {
+        try {
+          const res = await fetch(`${API_BASE}/health`);
+          if (!res.ok) throw new Error("Health endpoint failed");
+          const data = await res.json();
+
+          const dot = document.getElementById("health-dot");
+          const label = document.getElementById("health-pill-label");
+          const dict = I18N[state.lang] || I18N.en;
+
+          if (data.offline_ready) {
+            dot.classList.remove("offline-err");
+            label.textContent = dict.health_ready;
+          } else {
+            dot.classList.add("offline-err");
+            label.textContent = dict.health_degraded;
+          }
+
+          document.getElementById("popover-status-tag").textContent = (data.status || "ok").toUpperCase();
+          document.getElementById("pop-val-onnx").textContent = data.offline_ready ? "READY" : "OFF";
+          document.getElementById("pop-val-gradcam").textContent = data.gradcam_ready ? "ON" : "OFF";
+          document.getElementById("pop-val-gatekeeper").textContent = data.gatekeeper_ready ? "ON" : "OFF";
+          const drCut = data.dr_cutoff !== undefined ? Number(data.dr_cutoff).toFixed(2) : "1.20";
+          const skinCut = formatSkinCutoff(data.skin_cutoff);
+          document.getElementById("pop-val-dr-cutoff").textContent = drCut;
+          document.getElementById("pop-val-skin-cutoff").textContent = skinCut;
+          const idleCutEl = document.getElementById("idle-cutoffs-pill");
+          if (idleCutEl) idleCutEl.textContent = `DR: ${drCut} | Skin: ${skinCut}`;
+        } catch (err) {
+          document.getElementById("health-dot").classList.add("offline-err");
+        }
+      }
+
+      /* ======================================================================
+         API 2: POST /screen/{mode}
+         ====================================================================== */
+      async function runScreening(forceBypass) {
+        if (!state.selectedFile) {
+          showToast(
+            state.lang === "kn"
+              ? "ದಯವಿಟ್ಟು ತಪಾಸಣೆ ನಡೆಸುವ ಮೊದಲು ಫೋಟೋವನ್ನು ಆಯ್ಕೆಮಾಡಿ."
+              : "Please select or drop a clinical image before running screening.",
+            true
+          );
+          return;
+        }
+
+        const btnRun = document.getElementById("btn-run-screening");
+        const scanOverlay = document.getElementById("scan-overlay");
+        const bypassCheckbox = document.getElementById("checkbox-bypass");
+        const useBypass = forceBypass === true ? true : bypassCheckbox.checked;
+
+        btnRun.disabled = true;
+        scanOverlay.classList.add("active");
+
+        try {
+          const fd = new FormData();
+          fd.append("file", state.selectedFile);
+
+          const patientName = document.getElementById("input-patient-name").value.trim();
+          const patientAge = document.getElementById("input-patient-age").value.trim();
+
+          fd.append("patient_name", patientName);
+          if (patientAge !== "") {
+            fd.append("patient_age", patientAge);
+          }
+          fd.append("bypass_quality_gate", useBypass ? "true" : "false");
+
+          const res = await fetch(`${API_BASE}/screen/${state.mode}`, {
+            method: "POST",
+            body: fd
+          });
+
+          if (!res.ok) {
+            throw new Error(`Server returned HTTP ${res.status}`);
+          }
+
+          const data = await res.json();
+          state.lastResult = data;
+
+          const resultCard = document.getElementById("result-card");
+          resultCard.classList.add("has-content");
+          document.getElementById("state-idle").style.display = "none";
+
+          if (data.status === "rejected_quality" || data.status === "rejected_model_anomaly") {
+            document.getElementById("state-success").classList.remove("active");
+            renderRejectedState(data);
+          } else {
+            document.getElementById("state-rejected").classList.remove("active");
+            renderSuccessState(data);
+            // Automatically clear uploaded photo & reset intake form once saved to Patient Log
+            resetIntakeAfterReport();
+            fetchHistory();
+            fetchFeedbackStats();
+            const recId = formatRecordId(data.record_id || data.id);
+            showToast(
+              state.lang === "kn"
+                ? `ವರದಿಯನ್ನು ರೋಗಿಗಳ ದಾಖಲೆಯಲ್ಲಿ (${recId}) ಉಳಿಸಲಾಗಿದೆ — ಮುಂದಿನ ರೋಗಿಗಾಗಿ ಫೋಟೋ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.`
+                : `Report saved to Patient Log (${recId}) — uploaded photo cleared for next patient.`,
+              false
+            );
+          }
+        } catch (err) {
+          showToast(`Screening error: ${err.message}`, true);
+        } finally {
+          btnRun.disabled = false;
+          scanOverlay.classList.remove("active");
+        }
+      }
+
+      /* ======================================================================
+         RENDER REJECTED STATE
+         ====================================================================== */
+      function renderRejectedState(data) {
+        const container = document.getElementById("state-rejected");
+        container.classList.add("active");
+
+        const reasonsList = document.getElementById("rejected-reasons-list");
+        reasonsList.innerHTML = "";
+
+        const q = data.quality || {};
+        const errors = Array.isArray(q.errors) ? q.errors : [];
+        const warnings = Array.isArray(q.warnings) ? q.warnings : [];
+        const allReasons = [...errors, ...warnings];
+
+        if (data.result?.error) allReasons.unshift(data.result.error);
+        if (data.message && allReasons.length === 0) allReasons.push(data.message);
+        if (allReasons.length === 0) allReasons.push("Image did not pass quality or domain checks.");
+
+        allReasons.forEach((reason) => {
+          const li = document.createElement("li");
+          li.textContent = reason;
+          reasonsList.appendChild(li);
+        });
+
+        const strip = document.getElementById("rejected-telemetry-strip");
+        const metrics = q.metrics || {};
+        const sharpVal = metrics.blur_score ?? metrics.sharpness ?? q.sharpness;
+        const gateVal =
+          metrics.gatekeeper_top ||
+          metrics.gatekeeper_top_object ||
+          data.gatekeeper?.predicted_class ||
+          q.gatekeeper_status ||
+          (data.status === "rejected_model_anomaly" ? "Model Anomaly" : "Checked");
+
+        const cells = [
+          {
+            label: "Resolution",
+            val: metrics.width && metrics.height ? `${metrics.width}×${metrics.height}` : q.resolution || "—"
+          },
+          {
+            label: "Brightness",
+            val: metrics.brightness !== undefined ? Number(metrics.brightness).toFixed(1) : q.brightness || "—"
+          },
+          {
+            label: "Sharpness",
+            val: sharpVal !== undefined ? Number(sharpVal).toFixed(1) : "—"
+          },
+          {
+            label: "Gatekeeper",
+            val: gateVal
+          }
+        ];
+
+        strip.innerHTML = cells
+          .map(
+            (c) => `
+            <div class="telemetry-cell">
+              <div class="telemetry-label">${c.label}</div>
+              <div class="telemetry-val tabular">${c.val}</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      /* ======================================================================
+         RENDER SUCCESS STATE
+         ====================================================================== */
+      function renderSuccessState(data) {
+        const container = document.getElementById("state-success");
+        container.classList.add("active");
+
+        const resultObj = data.result || {};
+        const triageObj = data.triage && typeof data.triage === "object" ? data.triage : {};
+        const qualityObj = data.quality || {};
+        const scanType = (resultObj.scan_type || data.scan_type || state.mode || "dr").toLowerCase();
+        const level = String(resultObj.triage || triageObj.level || data.triage_level || "NORMAL").toUpperCase();
+
+        // 1. Triage Hero Header
+        const hero = document.getElementById("triage-hero");
+        hero.className = `triage-hero tier-${level}`;
+
+        const headline =
+          state.lang === "kn"
+            ? resultObj.label_kn || triageObj.label_kn || resultObj.label_en || triageObj.label_en || level
+            : resultObj.label_en || triageObj.label_en || level;
+        document.getElementById("triage-headline").textContent = headline;
+
+        const recId = formatRecordId(data.record_id || data.id);
+        const pName = data.patient?.name || data.patient_name || "Anonymous";
+        const pAge = data.patient?.age ?? data.patient_age;
+        const ageStr = pAge !== null && pAge !== undefined && pAge !== "" ? ` • ${pAge} yrs` : "";
+        const infMs = resultObj.inference_ms ?? data.inference_ms;
+        const msStr = infMs !== undefined && infMs !== null ? ` • ${Math.round(Number(infMs))} ms offline` : "";
+        document.getElementById("triage-meta").textContent = `${recId} • ${pName}${ageStr} • ${scanType.toUpperCase()}${msStr}`;
+
+        const pdfBtn = document.getElementById("btn-download-pdf");
+        const reportPath = data.report_url || `/report/${data.record_id || data.id || 1}`;
+        pdfBtn.href = `${API_BASE}${reportPath}`;
+
+        // 4-Segment Clinical Triage Bar
+        const tierMap = { NORMAL: 1, MONITOR: 2, REFER: 3, REFER_URGENT: 4 };
+        const activeIdx = tierMap[level] || 1;
+        [1, 2, 3, 4].forEach((idx) => {
+          const seg = document.getElementById(`triage-seg-${idx}`);
+          seg.className = "triage-seg" + (idx === activeIdx ? ` active-${level}` : "");
+        });
+
+        // 2. Rural-Friendly "What This Means" + "Why & How This Happens"
+        const plainTitle =
+          state.lang === "kn"
+            ? resultObj.grade_label_kn || resultObj.top_class_label_kn || resultObj.plain_title_en || "Screening Summary"
+            : resultObj.plain_title_en || resultObj.grade_label_en || resultObj.top_class_label_en || "Clinical Screening Summary";
+
+        const plainMeaning =
+          state.lang === "kn"
+            ? resultObj.plain_meaning_kn || resultObj.plain_meaning_en || triageObj.action_kn || ""
+            : resultObj.plain_meaning_en || triageObj.action_en || "";
+
+        const medTerm =
+          scanType === "dr"
+            ? resultObj.grade_label_en || `ICDR Grade ${resultObj.estimated_grade ?? 0}`
+            : resultObj.top_class_label_en || resultObj.scientific_name || (resultObj.top_class ? resultObj.top_class.toUpperCase() : "Dermatology Finding");
+
+        document.getElementById("meaning-title").textContent = plainTitle;
+        document.getElementById("meaning-body").textContent = plainMeaning;
+        document.getElementById("medical-term-pill").textContent = `Medical Term: ${medTerm}`;
+
+        const whyBlock = document.getElementById("why-how-block");
+        if (whyBlock) {
+          if (resultObj.why_how_en) {
+            whyBlock.style.display = "block";
+            document.getElementById("why-how-body").textContent = resultObj.why_how_en;
+          } else {
+            whyBlock.style.display = "none";
+          }
+        }
+
+        // 3. Clinical Warnings / Retake Banner
+        const notes = Array.isArray(resultObj.notes) ? resultObj.notes : [];
+        const qWarnings = Array.isArray(qualityObj.warnings) ? qualityObj.warnings : [];
+        const combinedWarnings = [...notes, ...qWarnings];
+        const warningsCard = document.getElementById("warnings-card");
+        const warningsList = document.getElementById("warnings-list");
+        warningsList.innerHTML = "";
+
+        if (combinedWarnings.length > 0) {
+          warningsCard.classList.add("active");
+          combinedWarnings.forEach((w) => {
+            const li = document.createElement("li");
+            li.textContent = w;
+            warningsList.appendChild(li);
+          });
+        } else {
+          warningsCard.classList.remove("active");
+        }
+
+        // 4. Signature Interactive Grad-CAM Inspector
+        const visualObj = data.visuals || data.gradcam || {};
+        const origB64 = visualObj.original_base64 || data.original_base64 || "";
+        const heatB64 = visualObj.heatmap_base64 || data.heatmap_base64 || "";
+        const gradcamSec = document.getElementById("gradcam-section");
+
+        if (origB64 || heatB64) {
+          gradcamSec.style.display = "flex";
+          const origSrc = origB64.startsWith("data:") ? origB64 : `data:image/png;base64,${origB64}`;
+          const heatSrc = heatB64
+            ? heatB64.startsWith("data:")
+              ? heatB64
+              : `data:image/png;base64,${heatB64}`
+            : origSrc;
+
+          document.getElementById("cam-split-orig").src = origSrc;
+          document.getElementById("cam-split-heat").src = heatSrc;
+          document.getElementById("cam-sbs-orig").src = origSrc;
+          document.getElementById("cam-sbs-heat").src = heatSrc;
+          updateSplitSlider(50);
+          document.getElementById("split-range-input").value = "50";
+        } else {
+          gradcamSec.style.display = "none";
+        }
+
+        // 5. Precision Model Breakdown
+        const drBlock = document.getElementById("breakdown-dr");
+        const skinBlock = document.getElementById("breakdown-skin");
+
+        if (scanType === "dr") {
+          drBlock.style.display = "flex";
+          skinBlock.style.display = "none";
+
+          const score = Number(resultObj.severity_score ?? resultObj.primary_score ?? 0);
+          const cutoff = Number(resultObj.refer_cutoff ?? resultObj.referral_cutoff ?? resultObj.cutoff ?? 1.2);
+          const grade = resultObj.estimated_grade ?? 0;
+
+          document.getElementById("dr-val-score").textContent = score.toFixed(2);
+          document.getElementById("dr-val-cutoff").textContent = cutoff.toFixed(2);
+          document.getElementById("dr-val-cutoff-sub").textContent =
+            score >= cutoff ? "Exceeds referral threshold" : "Below referral threshold";
+          document.getElementById("dr-val-grade").textContent = `Grade ${grade}`;
+          document.getElementById("dr-val-grade-sub").textContent = resultObj.grade_label_en || "ICDR Scale (0–4)";
+
+          const b0Raw = resultObj.model_scores?.b0 ?? resultObj.b0_score;
+          const b3Raw = resultObj.model_scores?.b3 ?? resultObj.b3_score;
+          const b0 = b0Raw !== undefined && b0Raw !== null ? Number(b0Raw).toFixed(2) : null;
+          const b3 = b3Raw !== undefined && b3Raw !== null ? Number(b3Raw).toFixed(2) : null;
+          const gap = b0 !== null && b3 !== null ? Math.abs(Number(b0Raw) - Number(b3Raw)).toFixed(2) : null;
+
+          document.getElementById("dr-val-ensemble").textContent = resultObj.models_disagreed
+            ? `Disagreed (Δ ${gap})`
+            : gap !== null
+            ? `Agreed (Δ ${gap})`
+            : "Consistent";
+          document.getElementById("dr-val-ensemble-sub").textContent =
+            b0 !== null && b3 !== null ? `EffNet-B0: ${b0} • B3: ${b3}` : "Dual-backbone consensus";
+        } else {
+          drBlock.style.display = "none";
+          skinBlock.style.display = "flex";
+
+          const rawProbs = resultObj.class_probabilities || resultObj.probabilities || {};
+          const computedRiskSum = ["mel", "bcc", "scc", "akiec"].reduce(
+            (acc, k) => acc + Number(rawProbs[k] ?? rawProbs[k.toUpperCase()] ?? 0),
+            0
+          );
+          const rawRisk = Number(
+            resultObj.risky_probability ??
+              resultObj.risky_score ??
+              resultObj.malignancy_risk_score ??
+              resultObj.combined_risky_score ??
+              resultObj.primary_score ??
+              computedRiskSum
+          );
+          const riskPct = rawRisk <= 1 && rawRisk > 0 ? rawRisk * 100 : rawRisk;
+          const cutoffStr = formatSkinCutoff(
+            resultObj.refer_cutoff ?? resultObj.referral_cutoff ?? resultObj.safety_cutoff ?? resultObj.cutoff ?? 0.04066
+          );
+          const topCode = (resultObj.top_class || "nv").toLowerCase();
+          const topMeta = SKIN_CLASSES_META[topCode] || { code: topCode.toUpperCase(), name_en: topCode.toUpperCase(), name_kn: topCode.toUpperCase() };
+
+          const topProbRaw = Number(
+            resultObj.top_class_probability ?? rawProbs[topCode] ?? resultObj.top_class_prob ?? resultObj.top_probability ?? 0
+          );
+          const topProbPct = topProbRaw <= 1 ? topProbRaw * 100 : topProbRaw;
+
+          document.getElementById("skin-val-risky").textContent = `${riskPct.toFixed(2)}%`;
+          document.getElementById("skin-val-cutoff").textContent = cutoffStr;
+          document.getElementById("skin-val-cutoff-sub").textContent =
+            riskPct >= parseFloat(cutoffStr) ? "Exceeds safety cut-off" : "Within safe threshold";
+          document.getElementById("skin-val-top").textContent = `${topMeta.code} (${topProbPct.toFixed(1)}%)`;
+          document.getElementById("skin-val-top-sub").textContent =
+            state.lang === "kn" ? topMeta.name_kn : topMeta.name_en;
+
+          renderSkinProbabilities(rawProbs);
+        }
+
+        // 6. Populate True Label Selector for Clinician Correction
+        populateCorrectionOptions(scanType);
+        document.getElementById("correction-drawer").classList.remove("active");
+
+        // 7. Mandatory Medical Disclaimer
+        const disclaimerText =
+          state.lang === "kn"
+            ? resultObj.disclaimer_kn || data.disclaimer_kn || "AI Screening Aid Only — Not a Medical Diagnosis."
+            : resultObj.disclaimer_en || data.disclaimer_en || "AI Screening Aid Only — Not a Medical Diagnosis. A qualified doctor must confirm.";
+        document.getElementById("disclaimer-footer").textContent = disclaimerText;
+      }
+
+      function renderSkinProbabilities(rawProbs) {
+        const listEl = document.getElementById("skin-prob-list");
+        const allKeys = ["mel", "bcc", "scc", "akiec", "nv", "bkl", "df", "vasc"];
+
+        const entries = allKeys.map((key) => {
+          const meta = SKIN_CLASSES_META[key];
+          const val = Number(rawProbs[key] ?? rawProbs[key.toUpperCase()] ?? 0);
+          const pct = val <= 1 ? val * 100 : val;
+          return { key, meta, pct };
+        });
+
+        entries.sort((a, b) => b.pct - a.pct);
+
+        listEl.innerHTML = entries
+          .map((item) => {
+            const sciName = state.lang === "kn" ? item.meta.name_kn : item.meta.name_en;
+            const plainDesc = state.lang === "kn" ? item.meta.plain_kn : item.meta.plain_en;
+            const badgeClass = item.meta.risky ? "risky" : "benign";
+            const badgeLabel =
+              state.lang === "kn"
+                ? item.meta.risky
+                  ? "ಅಪಾಯಕಾರಿ"
+                  : "ಸಾಮಾನ್ಯ"
+                : item.meta.risky
+                ? "Risky"
+                : "Benign";
+            const barWidth = Math.max(1.5, Math.min(100, item.pct)).toFixed(1);
+
+            return `
+              <div class="prob-row">
+                <div class="prob-top">
+                  <div class="prob-name-cluster">
+                    <span class="risk-badge ${badgeClass}">${item.meta.code} • ${badgeLabel}</span>
+                    <span class="prob-sci">${sciName}</span>
+                    <span class="prob-plain">— ${plainDesc}</span>
+                  </div>
+                  <span class="prob-pct tabular">${item.pct.toFixed(2)}%</span>
+                </div>
+                <div class="prob-track">
+                  <div class="prob-fill ${badgeClass}" style="width: ${barWidth}%;"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function populateCorrectionOptions(scanType) {
+        const select = document.getElementById("select-true-label");
+        if (scanType === "dr") {
+          select.innerHTML = `
+            <option value="0">Grade 0 — No Apparent Retinopathy</option>
+            <option value="1">Grade 1 — Mild NPDR</option>
+            <option value="2">Grade 2 — Moderate NPDR</option>
+            <option value="3">Grade 3 — Severe NPDR</option>
+            <option value="4">Grade 4 — Proliferative DR (PDR)</option>
+          `;
+        } else {
+          select.innerHTML = Object.keys(SKIN_CLASSES_META)
+            .map((k) => {
+              const m = SKIN_CLASSES_META[k];
+              return `<option value="${k}">${m.code} — ${m.name_en}</option>`;
+            })
+            .join("");
+        }
+      }
+
+      /* ======================================================================
+         INTERACTIVE GRAD-CAM SPLIT SLIDER
+         ====================================================================== */
+      function updateSplitSlider(pct) {
+        const clamped = Math.max(0, Math.min(100, Number(pct)));
+        document.getElementById("split-heatmap-layer").style.clipPath = `inset(0 0 0 ${clamped}%)`;
+        document.getElementById("split-divider").style.left = `${clamped}%`;
+        document.getElementById("split-handle").style.left = `${clamped}%`;
+      }
+
+      /* ======================================================================
+         API 3: POST /feedback/{record_id}
+         ====================================================================== */
+      async function submitFeedback(isCorrect) {
+        const recordId = state.lastResult?.record_id ?? state.lastResult?.id;
+        if (!recordId) {
+          showToast("No active screening record ID to log feedback.", true);
+          return;
+        }
+
+        try {
+          const fd = new FormData();
+          fd.append("is_correct", isCorrect ? "true" : "false");
+
+          if (!isCorrect) {
+            const trueLabel = document.getElementById("select-true-label").value;
+            const notes = document.getElementById("input-reviewer-notes").value.trim();
+            if (trueLabel) fd.append("true_label", trueLabel);
+            fd.append("reviewer_notes", notes);
+          } else {
+            fd.append("reviewer_notes", "Confirmed by clinician");
+          }
+
+          const res = await fetch(`${API_BASE}/feedback/${recordId}`, {
+            method: "POST",
+            body: fd
+          });
+
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errTxt}`);
+          }
+
+          document.getElementById("correction-drawer").classList.remove("active");
+          document.getElementById("input-reviewer-notes").value = "";
+
+          showToast(
+            isCorrect
+              ? "Clinician confirmation saved to Active Learning log."
+              : "Correction logged toward local retrain batch.",
+            false
+          );
+
+          fetchFeedbackStats();
+        } catch (err) {
+          showToast(`Failed to save feedback: ${err.message}`, true);
+        }
+      }
+
+      /* ======================================================================
+         API 4: GET /history?limit=30
+         ====================================================================== */
+      async function fetchHistory() {
+        try {
+          const res = await fetch(`${API_BASE}/history?limit=30`);
+          if (!res.ok) throw new Error("History fetch failed");
+          const data = await res.json();
+
+          const records = Array.isArray(data.records) ? data.records : [];
+          state.historyRecords = records;
+
+          const count = data.count !== undefined ? data.count : records.length;
+          document.getElementById("nav-log-count").textContent = String(count);
+          document.getElementById("log-total-pill").textContent = `${count} records`;
+
+          renderHistoryTable();
+        } catch (err) {
+          renderHistoryTable();
+        }
+      }
+
+      function renderHistoryTable() {
+        const tbody = document.getElementById("log-table-body");
+        const emptyEl = document.getElementById("log-empty-state");
+
+        const query = state.logSearchQuery.toLowerCase();
+        const filtered = state.historyRecords.filter((r) => {
+          const scan = (r.scan_type || "").toLowerCase();
+          const triage = (r.triage || "NORMAL").toUpperCase();
+          const name = (r.patient_name || "").toLowerCase();
+          const idStr = formatRecordId(r.id).toLowerCase();
+
+          if (state.logTrackFilter !== "all" && scan !== state.logTrackFilter) return false;
+          if (state.logTriageFilter !== "all" && triage !== state.logTriageFilter) return false;
+          if (query && !name.includes(query) && !idStr.includes(query)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = "";
+          emptyEl.style.display = "block";
+          return;
+        }
+
+        emptyEl.style.display = "none";
+        tbody.innerHTML = filtered
+          .map((row) => {
+            const recId = formatRecordId(row.id);
+            const rawId = String(row.id).replace(/^PP-0*/i, "") || row.id;
+            const timeStr = row.created_at ? new Date(row.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+            const pName = row.patient_name || "Walk-in Patient";
+            const pAge = row.patient_age ? ` (${row.patient_age}y)` : "";
+            const scanType = (row.scan_type || "dr").toUpperCase();
+            const triage = (row.triage || "NORMAL").toUpperCase();
+            const summary = row.summary_label || "—";
+
+            let scoreDisplay = "—";
+            if (row.primary_score !== undefined && row.primary_score !== null) {
+              const num = Number(row.primary_score);
+              if (scanType === "SKIN") {
+                const pct = num <= 1 ? num * 100 : num;
+                scoreDisplay = `${pct.toFixed(1)}%`;
+              } else {
+                scoreDisplay = num.toFixed(2);
+              }
+            }
+
+            const msDisplay = row.inference_ms ? `${Math.round(row.inference_ms)} ms` : "—";
+
+            return `
+              <tr>
+                <td><span class="id-mono tabular">${recId}</span></td>
+                <td class="tabular" style="color:var(--ink-secondary); font-size:0.79rem;">${timeStr}</td>
+                <td><strong>${pName}</strong><span style="color:var(--ink-muted);">${pAge}</span></td>
+                <td><span class="track-pill">${scanType}</span></td>
+                <td><span class="triage-badge ${triage}">${triage.replace("_", " ")}</span></td>
+                <td style="color:var(--ink-secondary);">${summary}</td>
+                <td class="tabular" style="font-weight:620;">${scoreDisplay}</td>
+                <td class="tabular" style="color:var(--ink-muted); font-size:0.79rem;">${msDisplay}</td>
+                <td>
+                  <a href="${API_BASE}/report/${rawId}" target="_blank" rel="noopener" class="open-pdf-pill">
+                    <span>Open PDF</span>
+                  </a>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      /* ======================================================================
+         API 5: GET /feedback/stats
+         ====================================================================== */
+      async function fetchFeedbackStats() {
+        try {
+          const res = await fetch(`${API_BASE}/feedback/stats`);
+          if (!res.ok) throw new Error("Stats fetch failed");
+          const data = await res.json();
+
+          function parseTrack(key) {
+            const sub = data[key] || (data.by_track && data.by_track[key]) || {};
+            const reviewed = Number(
+              sub.total_reviewed ?? sub.reviewed ?? sub.total ?? data[`${key}_reviewed`] ?? 0
+            );
+            const mistakes = Number(
+              sub.mistakes_logged ?? sub.mistakes ?? sub.incorrect ?? data[`${key}_mistakes`] ?? 0
+            );
+            const queue = Number(
+              sub.pending_retrain ?? sub.retrain_pending ?? sub.retrain_queue ?? sub.pending_retrain_queue ?? data[`${key}_retrain_queue`] ?? reviewed
+            );
+            const target = Number(sub.retrain_threshold ?? sub.retrain_ready_at ?? data.retrain_threshold ?? 20);
+            const acc = sub.live_accuracy_pct ?? sub.accuracy_pct ?? sub.accuracy ?? data[`${key}_accuracy_pct`] ?? null;
+            const pct = Math.min(100, Math.round((queue / Math.max(1, target)) * 100));
+            return { reviewed, mistakes, queue, target, acc, pct };
+          }
+
+          const dr = parseTrack("dr");
+          const skin = parseTrack("skin");
+
+          document.getElementById("nav-learning-count").textContent = String(dr.queue + skin.queue);
+
+          const drAccStr = dr.acc !== null && dr.acc !== undefined && dr.reviewed > 0 ? `${Number(dr.acc).toFixed(1)}%` : "—";
+          const skinAccStr = skin.acc !== null && skin.acc !== undefined && skin.reviewed > 0 ? `${Number(skin.acc).toFixed(1)}%` : "—";
+
+          document.getElementById("al-dr-queue-pill").textContent = `${dr.queue} / ${dr.target}`;
+          document.getElementById("al-dr-reviewed").textContent = String(dr.reviewed);
+          document.getElementById("al-dr-accuracy").textContent = drAccStr;
+          document.getElementById("al-dr-mistakes").textContent = String(dr.mistakes);
+          document.getElementById("al-dr-pct").textContent = `${dr.pct}%`;
+          document.getElementById("al-dr-bar").style.width = `${dr.pct}%`;
+
+          document.getElementById("al-skin-queue-pill").textContent = `${skin.queue} / ${skin.target}`;
+          document.getElementById("al-skin-reviewed").textContent = String(skin.reviewed);
+          document.getElementById("al-skin-accuracy").textContent = skinAccStr;
+          document.getElementById("al-skin-mistakes").textContent = String(skin.mistakes);
+          document.getElementById("al-skin-pct").textContent = `${skin.pct}%`;
+          document.getElementById("al-skin-bar").style.width = `${skin.pct}%`;
+        } catch (err) {
+          // Keep fallback dashes
+        }
+      }
+
+      /* ======================================================================
+         EVENT LISTENERS & INITIALIZATION
+         ====================================================================== */
+      function initEvents() {
+        // Primary Workspace Switcher
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
+        });
+
+        const btnResetReport = document.getElementById("btn-reset-report");
+        if (btnResetReport) {
+          btnResetReport.addEventListener("click", () => {
+            resetReportPanel();
+            showToast(
+              state.lang === "kn"
+                ? "ಮುಂದಿನ ರೋಗಿಯ ತಪಾಸಣೆಗೆ ಸಿದ್ಧವಾಗಿದೆ."
+                : "Workspace reset and ready for next patient.",
+              false
+            );
+          });
+        }
+
+        // Health Popover click toggle
+        const healthWrapper = document.getElementById("health-wrapper");
+        const healthBtn = document.getElementById("health-pill-btn");
+        healthBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isOpen = healthWrapper.classList.toggle("open");
+          healthBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+        document.addEventListener("click", () => {
+          healthWrapper.classList.remove("open");
+          healthBtn.setAttribute("aria-expanded", "false");
+        });
+
+        // Language Toggle
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.lang = btn.getAttribute("data-lang");
+            document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            applyLanguage();
+          });
+        });
+
+        // Modality Switcher
+        document.getElementById("mode-btn-dr").addEventListener("click", () => switchModality("dr"));
+        document.getElementById("mode-btn-skin").addEventListener("click", () => switchModality("skin"));
+
+        // Dropzone & File Input
+        const dropzone = document.getElementById("dropzone");
+        const fileInput = document.getElementById("file-input");
+
+        dropzone.addEventListener("click", () => fileInput.click());
+        dropzone.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fileInput.click();
+          }
+        });
+
+        dropzone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dropzone.classList.add("drag-over");
+        });
+        dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag-over"));
+        dropzone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("drag-over");
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleFileSelected(e.dataTransfer.files[0]);
+          }
+        });
+
+        fileInput.addEventListener("change", () => {
+          if (fileInput.files && fileInput.files[0]) {
+            handleFileSelected(fileInput.files[0]);
+          }
+        });
+
+        document.getElementById("btn-replace-photo").addEventListener("click", () => {
+          clearSelectedFile();
+          fileInput.click();
+        });
+
+        // Run Offline Screening Button
+        document.getElementById("btn-run-screening").addEventListener("click", () => runScreening(false));
+
+        // Rejected State Actions
+        document.getElementById("btn-rejected-retake").addEventListener("click", () => {
+          clearSelectedFile();
+          fileInput.click();
+        });
+        document.getElementById("btn-rejected-force").addEventListener("click", () => {
+          document.getElementById("checkbox-bypass").checked = true;
+          runScreening(true);
+        });
+
+        // Grad-CAM Compare Mode Toggle & Split Slider
+        const btnCamSplit = document.getElementById("btn-cam-split");
+        const btnCamSbs = document.getElementById("btn-cam-sbs");
+        const splitWrap = document.getElementById("split-compare-wrap");
+        const sbsWrap = document.getElementById("side-by-side-wrap");
+
+        btnCamSplit.addEventListener("click", () => {
+          btnCamSplit.classList.add("active");
+          btnCamSbs.classList.remove("active");
+          splitWrap.classList.remove("hidden");
+          sbsWrap.classList.remove("active");
+        });
+
+        btnCamSbs.addEventListener("click", () => {
+          btnCamSbs.classList.add("active");
+          btnCamSplit.classList.remove("active");
+          splitWrap.classList.add("hidden");
+          sbsWrap.classList.add("active");
+        });
+
+        document.getElementById("split-range-input").addEventListener("input", (e) => {
+          updateSplitSlider(e.target.value);
+        });
+
+        // Doctor Verification Bar
+        document.getElementById("btn-verify-confirm").addEventListener("click", () => submitFeedback(true));
+        document.getElementById("btn-verify-open-drawer").addEventListener("click", () => {
+          document.getElementById("correction-drawer").classList.toggle("active");
+        });
+        document.getElementById("btn-submit-correction").addEventListener("click", () => submitFeedback(false));
+
+        // Patient Log Filters
+        document.getElementById("log-search-input").addEventListener("input", (e) => {
+          state.logSearchQuery = e.target.value;
+          renderHistoryTable();
+        });
+
+        document.querySelectorAll("[data-log-track]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.logTrackFilter = btn.getAttribute("data-log-track");
+            document.querySelectorAll("[data-log-track]").forEach((b) => b.classList.toggle("active", b === btn));
+            renderHistoryTable();
+          });
+        });
+
+        document.getElementById("log-triage-filter").addEventListener("change", (e) => {
+          state.logTriageFilter = e.target.value;
+          renderHistoryTable();
+        });
+
+        document.getElementById("btn-refresh-log").addEventListener("click", fetchHistory);
+        document.getElementById("btn-refresh-al").addEventListener("click", fetchFeedbackStats);
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        initEvents();
+        applyLanguage();
+        fetchHealth();
+        fetchHistory();
+        fetchFeedbackStats();
+      });
+    })();
+  </script>
+</body>
+</html>

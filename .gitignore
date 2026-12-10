@@ -1,0 +1,26 @@
+# Python & Virtual Environments
+venv/
+.venv/
+backend/venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local SQLite Databases & Runtime Patient Files (Privacy)
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+backend/uploads/
+backend/storage/
+backend/saved_images/
+backend/reports/
+
+# Local Backups & Temp Files
+models/skin_v1_backup/
+frontend/*_backup.html
+.env
+.env.local
+.DS_Store
+Thumbs.db

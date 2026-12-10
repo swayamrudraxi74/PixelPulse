@@ -1,0 +1,2 @@
+record_id,reviewed_at,image_file,predicted_label,true_label,is_correct
+4,2026-12-10T18:34:36,rec_0004_true_bcc.png,bcc,bcc,1
