@@ -315,3 +315,6 @@ def record_feedback(
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+import live_trace
+live_trace.attach(app)

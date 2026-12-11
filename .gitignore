@@ -24,3 +24,4 @@ frontend/*_backup.html
 .env.local
 .DS_Store
 Thumbs.db
+backend/main_backup.py
